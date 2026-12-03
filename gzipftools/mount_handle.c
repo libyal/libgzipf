@@ -394,7 +394,8 @@ int mount_handle_close(
 
 			result = -1;
 		}
-/* TODO remove gzipf_file from file system */
+	/* TODO remove gzipf_file from file system
+	 */
 
 		if( libgzipf_file_close(
 		     gzipf_file,

@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -212,14 +212,14 @@ uint8_t gzipf_test_huffman_tree_data[ 2627 ] = {
 int gzipf_test_huffman_tree_initialize(
      void )
 {
-	libcerror_error_t *error             = NULL;
+	libcerror_error_t *error              = NULL;
 	libgzipf_huffman_tree_t *huffman_tree = NULL;
-	int result                           = 0;
+	int result                            = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_malloc_fail_tests      = 1;
-	int number_of_memset_fail_tests      = 1;
-	int test_number                      = 0;
+	int number_of_malloc_fail_tests       = 1;
+	int number_of_memset_fail_tests       = 1;
+	int test_number                       = 0;
 #endif
 
 	/* Test regular cases
@@ -458,9 +458,9 @@ int gzipf_test_huffman_tree_build(
 	uint8_t code_size_array[ 318 ];
 
 	libgzipf_huffman_tree_t *huffman_tree = NULL;
-	libcerror_error_t *error             = NULL;
-	uint16_t symbol                      = 0;
-	int result                           = 0;
+	libcerror_error_t *error              = NULL;
+	uint16_t symbol                       = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -644,7 +644,8 @@ int gzipf_test_huffman_tree_build(
 #endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
 
-	/* TODO test errornous data */
+		/* TODO test erroneous data
+	 */
 
 	/* Clean up
 	 */
@@ -687,9 +688,9 @@ int gzipf_test_huffman_tree_get_symbol_from_bit_stream(
 
 	libgzipf_bit_stream_t *bit_stream     = NULL;
 	libgzipf_huffman_tree_t *huffman_tree = NULL;
-	libcerror_error_t *error             = NULL;
-	uint16_t symbol                      = 0;
-	int result                           = 0;
+	libcerror_error_t *error              = NULL;
+	uint16_t symbol                       = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -855,9 +856,10 @@ int gzipf_test_huffman_tree_get_symbol_from_bit_stream(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add byte stream seek function */
-        bit_stream->byte_stream_offset = 2627;
-        bit_stream->bit_buffer_size    = 0;
+	/* TODO add byte stream seek function
+	 */
+	bit_stream->byte_stream_offset = 2627;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libgzipf_huffman_tree_get_symbol_from_bit_stream(
 	          huffman_tree,
@@ -865,7 +867,7 @@ int gzipf_test_huffman_tree_get_symbol_from_bit_stream(
 	          &symbol,
 	          &error );
 
-        bit_stream->byte_stream_offset = 2;
+	bit_stream->byte_stream_offset = 2;
 
 	GZIPF_TEST_ASSERT_EQUAL_INT(
 	 "result",

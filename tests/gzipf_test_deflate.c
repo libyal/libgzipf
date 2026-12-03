@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -700,13 +700,13 @@ int gzipf_test_deflate_build_dynamic_huffman_trees(
 	libgzipf_bit_stream_t *bit_stream       = NULL;
 	libgzipf_huffman_tree_t *distances_tree = NULL;
 	libgzipf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error                = NULL;
+	uint32_t value_32bit                    = 0;
+	int result                              = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 6;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests         = 6;
+	int test_number                         = 0;
 #endif
 
 	/* Initialize test
@@ -1052,12 +1052,12 @@ int gzipf_test_deflate_build_fixed_huffman_trees(
 {
 	libgzipf_huffman_tree_t *distances_tree = NULL;
 	libgzipf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	int result                             = 0;
+	libcerror_error_t *error                = NULL;
+	int result                              = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 4;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests         = 4;
+	int test_number                         = 0;
 #endif
 
 	/* Initialize test
@@ -1258,10 +1258,10 @@ int gzipf_test_deflate_decode_huffman(
 	libgzipf_bit_stream_t *bit_stream       = NULL;
 	libgzipf_huffman_tree_t *distances_tree = NULL;
 	libgzipf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	size_t uncompressed_data_offset        = 0;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error                = NULL;
+	size_t uncompressed_data_offset         = 0;
+	uint32_t value_32bit                    = 0;
+	int result                              = 0;
 
 	/* Initialize test
 	 */
@@ -1775,6 +1775,10 @@ on_error:
 int gzipf_test_deflate_read_data_header(
      void )
 {
+	uint8_t invalid_method_header[ 2 ] = { 0x79, 0x9c };
+	uint8_t invalid_window_header[ 2 ] = { 0x88, 0x9c };
+	uint8_t preset_dict_header[ 8 ]    = { 0x78, 0xbb, 0x00, 0x00, 0x00, 0x01, 0x03, 0x00 };
+
 	libcerror_error_t *error        = NULL;
 	size_t uncompressed_data_offset = 0;
 	int result                      = 0;
@@ -1879,8 +1883,93 @@ int gzipf_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8 */
-/* TODO test compression_window_size > 32768 */
+	/* Test preset dictionary flag (valid and truncated)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_data_header(
+	          preset_dict_header,
+	          8,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 6 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_data_header(
+	          preset_dict_header,
+	          4,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported compression method (!= 8)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_data_header(
+	          invalid_method_header,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported compression window size (> 32768)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_data_header(
+	          invalid_window_header,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	return( 1 );
 
@@ -1900,10 +1989,10 @@ int gzipf_test_deflate_read_block_header(
      void )
 {
 	libgzipf_bit_stream_t *bit_stream = NULL;
-	libcerror_error_t *error         = NULL;
-	uint8_t block_type               = 0;
-	uint8_t last_block_flag          = 0;
-	int result                       = 0;
+	libcerror_error_t *error          = NULL;
+	uint8_t block_type                = 0;
+	uint8_t last_block_flag           = 0;
+	int result                        = 0;
 
 	/* Initialize test
 	 */
@@ -2090,12 +2179,12 @@ int gzipf_test_deflate_read_block(
 	libgzipf_bit_stream_t *bit_stream             = NULL;
 	libgzipf_huffman_tree_t *fixed_distances_tree = NULL;
 	libgzipf_huffman_tree_t *fixed_literals_tree  = NULL;
-	libcerror_error_t *error                     = NULL;
-	size_t uncompressed_data_offset              = 0;
-	size_t uncompressed_data_size                = 7640;
-	uint8_t block_type                           = 0;
-	uint8_t last_block_flag                      = 0;
-	int result                                   = 0;
+	libcerror_error_t *error                      = NULL;
+	size_t uncompressed_data_offset               = 0;
+	size_t uncompressed_data_size                 = 7640;
+	uint8_t block_type                            = 0;
+	uint8_t last_block_flag                       = 0;
+	int result                                    = 0;
 
 	/* Initialize test
 	 */
@@ -2213,7 +2302,8 @@ int gzipf_test_deflate_read_block(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* TODO: test uncompressed data too small
+	 */
 
 	/* Clean up
 	 */
@@ -2464,7 +2554,8 @@ int gzipf_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* TODO: test uncompressed data too small
+	 */
 
 	/* Test error cases
 	 */
@@ -2590,7 +2681,8 @@ int gzipf_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* TODO: test uncompressed data too small
+	 */
 
 	/* Test error cases
 	 */

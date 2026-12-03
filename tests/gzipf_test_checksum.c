@@ -50,6 +50,114 @@ int gzipf_test_checksum_initialize_crc32_table(
 	return( 1 );
 }
 
+/* Tests the libgzipf_checksum_calculate_crc32 function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_checksum_calculate_crc32(
+     void )
+{
+	uint8_t data[ 16 ] = {
+		0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+
+	libcerror_error_t *error = NULL;
+	uint32_t checksum        = 0;
+	int result               = 0;
+
+	libgzipf_checksum_crc32_table_computed = 0;
+
+	/* Test regular cases
+	 */
+	result = libgzipf_checksum_calculate_crc32(
+	          &checksum,
+	          data,
+	          16,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum",
+	 checksum,
+	 (uint32_t) 0xcecee288UL );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libgzipf_checksum_calculate_crc32(
+	          NULL,
+	          data,
+	          16,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_checksum_calculate_crc32(
+	          &checksum,
+	          NULL,
+	          16,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_checksum_calculate_crc32(
+	          &checksum,
+	          data,
+	          (size_t) SSIZE_MAX + 1,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libgzipf_checksum_calculate_weak_crc32 function
  * Returns 1 if successful or 0 if not
  */
@@ -180,6 +288,10 @@ int main(
 	GZIPF_TEST_RUN(
 	 "libgzipf_checksum_initialize_crc32_table",
 	 gzipf_test_checksum_initialize_crc32_table );
+
+	GZIPF_TEST_RUN(
+	 "libgzipf_checksum_calculate_crc32",
+	 gzipf_test_checksum_calculate_crc32 );
 
 	GZIPF_TEST_RUN(
 	 "libgzipf_checksum_calculate_weak_crc32",

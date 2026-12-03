@@ -53,7 +53,7 @@ BOOL WINAPI gzipftools_signal_handler(
 void gzipftools_signal_initialize_memory_debug(
       void );
 
-#endif /* defined( _MSC_VER ) */
+#endif
 
 #endif /* defined( WINAPI ) */
 

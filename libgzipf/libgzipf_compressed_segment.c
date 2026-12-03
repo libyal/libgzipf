@@ -396,7 +396,7 @@ int libgzipf_compressed_segment_read_data(
 			 "%s: unable to set compressed stream bits in zlib stream.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 		data_offset++;
 	}
@@ -414,7 +414,7 @@ int libgzipf_compressed_segment_read_data(
 		 "%s: unable to set dictionary of zlib stream.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	zlib_stream.next_in   = (Bytef *) &( data[ data_offset ] );
 	zlib_stream.avail_in  = (uInt) data_size - data_offset;
@@ -432,8 +432,8 @@ int libgzipf_compressed_segment_read_data(
 */
 
 		result = inflate(
-			  &zlib_stream,
-			  Z_BLOCK );
+		          &zlib_stream,
+		          Z_BLOCK );
 
 		safe_compressed_data_size   -= (size_t) zlib_stream.avail_in;
 /* TODO
@@ -454,7 +454,7 @@ int libgzipf_compressed_segment_read_data(
 			 "%s: unable to read compressed data: data error.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 		else if( result == Z_BUF_ERROR )
 		{
@@ -471,7 +471,7 @@ int libgzipf_compressed_segment_read_data(
 				 "%s: unable to read compressed data: no progress possible.",
 				 function );
 
-				return( -1 );
+				goto on_error;
 			}
 		}
 		else if( result == Z_MEM_ERROR )
@@ -483,7 +483,7 @@ int libgzipf_compressed_segment_read_data(
 			 "%s: unable to read compressed data: insufficient memory.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 		else
 		{
@@ -495,7 +495,7 @@ int libgzipf_compressed_segment_read_data(
 			 function,
 			 result );
 
-			return( -1 );
+			goto on_error;
 		}
 	}
 	if( inflateEnd(
@@ -524,6 +524,19 @@ int libgzipf_compressed_segment_read_data(
 	}
 */
 	return( 1 );
+
+on_error:
+	if( inflateEnd(
+	     &zlib_stream ) != Z_OK )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to finalize zlib stream.",
+		 function );
+	}
+	return( -1 );
 
 #else
 	if( data_size > (size_t) SSIZE_MAX )

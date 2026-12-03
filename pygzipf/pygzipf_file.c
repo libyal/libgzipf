@@ -280,6 +280,7 @@ int pygzipf_file_init(
 {
 	libcerror_error_t *error = NULL;
 	static char *function    = "pygzipf_file_init";
+	int result               = 0;
 
 	if( pygzipf_file == NULL )
 	{
@@ -295,9 +296,15 @@ int pygzipf_file_init(
 	pygzipf_file->file           = NULL;
 	pygzipf_file->file_io_handle = NULL;
 
-	if( libgzipf_file_initialize(
-	     &( pygzipf_file->file ),
-	     &error ) != 1 )
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libgzipf_file_initialize(
+	          &( pygzipf_file->file ),
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
 	{
 		pygzipf_error_raise(
 		 error,
@@ -385,7 +392,7 @@ void pygzipf_file_free(
 		}
 	}
 	ob_type->tp_free(
-	 (PyObject*) pygzipf_file );
+	 (PyObject *) pygzipf_file );
 }
 
 /* Signals the file to abort the current activity
@@ -1588,9 +1595,13 @@ PyObject *pygzipf_file_get_member_by_index(
 on_error:
 	if( member != NULL )
 	{
+		Py_BEGIN_ALLOW_THREADS
+
 		libgzipf_member_free(
 		 &member,
 		 NULL );
+
+		Py_END_ALLOW_THREADS
 	}
 	return( NULL );
 }

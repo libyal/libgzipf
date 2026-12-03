@@ -49,6 +49,7 @@ check_PROGRAMS = \
 	gzipf_test_member_footer \
 	gzipf_test_member_header \
 	gzipf_test_notify \
+	gzipf_test_segment_descriptor \
 	gzipf_test_support \
 	gzipf_test_tools_info_handle \
 	gzipf_test_tools_output \
@@ -79,6 +80,8 @@ gzipf_test_checksum_LDADD = \
 
 gzipf_test_compressed_segment_SOURCES = \
 	gzipf_test_compressed_segment.c \
+	gzipf_test_functions.c gzipf_test_functions.h \
+	gzipf_test_libbfio.h \
 	gzipf_test_libcerror.h \
 	gzipf_test_libgzipf.h \
 	gzipf_test_macros.h \
@@ -86,8 +89,20 @@ gzipf_test_compressed_segment_SOURCES = \
 	gzipf_test_unused.h
 
 gzipf_test_compressed_segment_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libgzipf/libgzipf.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 gzipf_test_deflate_SOURCES = \
 	gzipf_test_deflate.c \
@@ -239,6 +254,18 @@ gzipf_test_notify_SOURCES = \
 	gzipf_test_unused.h
 
 gzipf_test_notify_LDADD = \
+	../libgzipf/libgzipf.la \
+	@LIBCERROR_LIBADD@
+
+gzipf_test_segment_descriptor_SOURCES = \
+	gzipf_test_libcerror.h \
+	gzipf_test_libgzipf.h \
+	gzipf_test_macros.h \
+	gzipf_test_memory.c gzipf_test_memory.h \
+	gzipf_test_segment_descriptor.c \
+	gzipf_test_unused.h
+
+gzipf_test_segment_descriptor_LDADD = \
 	../libgzipf/libgzipf.la \
 	@LIBCERROR_LIBADD@
 

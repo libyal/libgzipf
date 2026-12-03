@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "bit_stream checksum compressed_segment deflate error huffman_tree io_handle member member_descriptor member_footer member_header notify"
+$LibraryTests = "bit_stream checksum compressed_segment deflate error file huffman_tree io_handle member member_descriptor member_footer member_header notify segment_descriptor support"
 $LibraryTestsWithInput = "file support"
 $OptionSets = "" -split " "
 

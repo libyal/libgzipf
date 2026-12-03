@@ -23,8 +23,8 @@
 #include <types.h>
 
 #include "pygzipf_error.h"
-#include "pygzipf_libcerror.h"
 #include "pygzipf_integer.h"
+#include "pygzipf_libcerror.h"
 #include "pygzipf_python.h"
 
 /* Creates a new signed integer object from a 64-bit value
@@ -326,10 +326,10 @@ int pygzipf_integer_unsigned_copy_to_64bit(
 
 #if defined( HAVE_LONG_LONG )
 			long_value = PyInt_AsUnsignedLongLongMask(
-				      integer_object );
+			              integer_object );
 #else
 			long_value = PyInt_AsUnsignedLongMask(
-				      integer_object );
+			              integer_object );
 #endif
 		}
 	}

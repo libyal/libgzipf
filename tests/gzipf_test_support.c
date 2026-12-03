@@ -599,6 +599,61 @@ int gzipf_test_check_file_signature_file_io_handle(
 		 "error",
 		 error );
 	}
+	/* Test check file signature with valid signature in memory
+	 */
+	empty_block[ 0 ] = 0x1f;
+	empty_block[ 1 ] = 0x8b;
+	empty_block[ 2 ] = 0x08;
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 16,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libgzipf_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	empty_block[ 0 ] = 0x00;
+	empty_block[ 1 ] = 0x00;
+	empty_block[ 2 ] = 0x00;
+
 	/* Test check file signature with data too small
 	 */
 	result = gzipf_test_open_file_io_handle(

@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [bit_stream checksum compressed_segment deflate error huffman_tree io_handle member member_descriptor member_footer member_header notify])
+  [bit_stream checksum compressed_segment deflate error file huffman_tree io_handle member member_descriptor member_footer member_header notify segment_descriptor support])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

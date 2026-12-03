@@ -63,7 +63,7 @@ extern PyTypeObject pygzipf_members_type_object;
 
 PyObject *pygzipf_members_new(
            PyObject *parent_object,
-           PyObject* (*get_item_by_index)(
+           PyObject *(*get_item_by_index)(
                         PyObject *parent_object,
                         int index ),
            int number_of_items );

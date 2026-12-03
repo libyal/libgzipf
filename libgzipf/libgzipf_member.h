@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBGZIPF_MEMBER_H )
-#define _LIBGZIPF_MEMBER_H
+#if !defined( _LIBGZIPF_INTERNAL_MEMBER_H )
+#define _LIBGZIPF_INTERNAL_MEMBER_H
 
 #include <common.h>
 #include <types.h>
@@ -140,5 +140,5 @@ int libgzipf_member_get_operating_system(
 }
 #endif
 
-#endif /* !defined( _LIBGZIPF_MEMBER_H ) */
+#endif /* !defined( _LIBGZIPF_INTERNAL_MEMBER_H ) */
 

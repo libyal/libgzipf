@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBGZIPF_FILE_H )
-#define _LIBGZIPF_FILE_H
+#if !defined( _LIBGZIPF_INTERNAL_FILE_H )
+#define _LIBGZIPF_INTERNAL_FILE_H
 
 #include <common.h>
 #include <types.h>
@@ -38,8 +38,8 @@
 #include "libgzipf_libcdata.h"
 #include "libgzipf_libcerror.h"
 #include "libgzipf_libcthreads.h"
-#include "libgzipf_libfdata.h"
 #include "libgzipf_libfcache.h"
+#include "libgzipf_libfdata.h"
 #include "libgzipf_member_descriptor.h"
 #include "libgzipf_segment_descriptor.h"
 #include "libgzipf_types.h"
@@ -95,7 +95,7 @@ struct libgzipf_internal_file
 #if ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL )
 	/* The zlib stream
 	 */
-        z_stream zlib_stream;
+	z_stream zlib_stream;
 
 	/* The last number of compressed stream bits
 	 */
@@ -107,11 +107,11 @@ struct libgzipf_internal_file
 
 	/* The fixed distances Huffman tree
 	 */
-        libgzipf_huffman_tree_t *fixed_huffman_distances_tree;
+	libgzipf_huffman_tree_t *fixed_huffman_distances_tree;
 
 	/* The fixed literals Huffman tree
 	 */
-        libgzipf_huffman_tree_t *fixed_huffman_literals_tree;
+	libgzipf_huffman_tree_t *fixed_huffman_literals_tree;
 
 	/* The preceeding 32 KiB of uncompressed data for distance codes
 	 */
@@ -327,5 +327,5 @@ int libgzipf_file_get_member_by_index(
 }
 #endif
 
-#endif /* !defined( _LIBGZIPF_FILE_H ) */
+#endif /* !defined( _LIBGZIPF_INTERNAL_FILE_H ) */
 

@@ -41,6 +41,13 @@ uint8_t gzipf_test_member_header_data1[ 19 ] = {
 	0x1f, 0x8b, 0x08, 0x08, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03, 0x73, 0x79, 0x73, 0x6c, 0x6f, 0x67,
 	0x2e, 0x31, 0x00 };
 
+uint8_t gzipf_test_member_header_data2[ 19 ] = {
+	0x1f, 0x8b, 0x08, 0x09, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03, 0x74, 0x65, 0x73, 0x74, 0x2e, 0x74,
+	0x78, 0x74, 0x00 };
+
+uint8_t gzipf_test_member_header_data3[ 10 ] = {
+	0x1f, 0x8b, 0x08, 0x18, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03 };
+
 #if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
 
 /* Tests the libgzipf_member_header_initialize function
@@ -489,6 +496,466 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libgzipf_member_header_read_name function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_member_header_read_name(
+     void )
+{
+	uint8_t long_name_data[ 72 ];
+	uint8_t name_data[ 9 ] = {
+		't', 'e', 's', 't', '.', 't', 'x', 't', 0x00 };
+
+	libbfio_handle_t *file_io_handle        = NULL;
+	libcerror_error_t *error                = NULL;
+	libgzipf_member_header_t *member_header = NULL;
+	size_t data_offset                      = 0;
+	int result                              = 0;
+
+	/* Initialize test
+	 */
+	for( data_offset = 0;
+	     data_offset < 71;
+	     data_offset++ )
+	{
+		long_name_data[ data_offset ] = 'a';
+	}
+	long_name_data[ 71 ] = 0;
+
+	result = libgzipf_member_header_initialize(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_header",
+	 member_header );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          name_data,
+	          9,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libgzipf_member_header_read_name(
+	          member_header,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_header->name",
+	 member_header->name );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "member_header->name_size",
+	 member_header->name_size,
+	 (size_t) 9 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases: already set
+	 */
+	result = libgzipf_member_header_read_name(
+	          member_header,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_member_header_read_name(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_member_header_free(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test multi-chunk (> 64 byte) name and NULL file_io_handle
+	 */
+	result = libgzipf_member_header_initialize(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_header_read_name(
+	          member_header,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          long_name_data,
+	          72,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_header_read_name(
+	          member_header,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "member_header->name_size",
+	 member_header->name_size,
+	 (size_t) 72 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_member_header_free(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( member_header != NULL )
+	{
+		libgzipf_member_header_free(
+		 &member_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libgzipf_member_header_read_comments function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_member_header_read_comments(
+     void )
+{
+	uint8_t long_comments_data[ 72 ];
+	uint8_t comments_data[ 13 ] = {
+		't', 'e', 's', 't', ' ', 'c', 'o', 'm', 'm', 'e', 'n', 't', 0x00 };
+
+	libbfio_handle_t *file_io_handle        = NULL;
+	libcerror_error_t *error                = NULL;
+	libgzipf_member_header_t *member_header = NULL;
+	size_t data_offset                      = 0;
+	int result                              = 0;
+
+	/* Initialize test
+	 */
+	for( data_offset = 0;
+	     data_offset < 71;
+	     data_offset++ )
+	{
+		long_comments_data[ data_offset ] = 'b';
+	}
+	long_comments_data[ 71 ] = 0;
+
+	result = libgzipf_member_header_initialize(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          comments_data,
+	          13,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libgzipf_member_header_read_comments(
+	          member_header,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_header->comments",
+	 member_header->comments );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "member_header->comments_size",
+	 member_header->comments_size,
+	 (size_t) 13 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libgzipf_member_header_read_comments(
+	          member_header,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_member_header_read_comments(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_member_header_free(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test multi-chunk (> 64 byte) comments and NULL file_io_handle
+	 */
+	result = libgzipf_member_header_initialize(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_header_read_comments(
+	          member_header,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          long_comments_data,
+	          72,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_header_read_comments(
+	          member_header,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "member_header->comments_size",
+	 member_header->comments_size,
+	 (size_t) 72 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_member_header_free(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( member_header != NULL )
+	{
+		libgzipf_member_header_free(
+		 &member_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libgzipf_member_header_read_file_io_handle function
  * Returns 1 if successful or 0 if not
  */
@@ -733,6 +1200,123 @@ int gzipf_test_member_header_read_file_io_handle(
 	 result,
 	 1 );
 
+	/* Test regular case with FTEXT and FNAME flags
+	 */
+	result = libgzipf_member_header_initialize(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          gzipf_test_member_header_data2,
+	          19,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_header_read_file_io_handle(
+	          member_header,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_header->name",
+	 member_header->name );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_member_header_free(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test unsupported flags error case
+	 */
+	result = libgzipf_member_header_initialize(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          gzipf_test_member_header_data3,
+	          10,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_header_read_file_io_handle(
+	          member_header,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_member_header_free(
+	          &member_header,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "member_header",
 	 member_header );
@@ -795,9 +1379,13 @@ int main(
 	 "libgzipf_member_header_read_data",
 	 gzipf_test_member_header_read_data );
 
-	/* TODO: add tests for libgzipf_member_header_read_name */
+	GZIPF_TEST_RUN(
+	 "libgzipf_member_header_read_name",
+	 gzipf_test_member_header_read_name );
 
-	/* TODO: add tests for libgzipf_member_header_read_comments */
+	GZIPF_TEST_RUN(
+	 "libgzipf_member_header_read_comments",
+	 gzipf_test_member_header_read_comments );
 
 	GZIPF_TEST_RUN(
 	 "libgzipf_member_header_read_file_io_handle",

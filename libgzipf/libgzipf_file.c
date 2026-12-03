@@ -418,12 +418,12 @@ int libgzipf_file_open(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -437,14 +437,14 @@ int libgzipf_file_open(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libgzipf_file_open_file_io_handle(
 	     file,
@@ -460,7 +460,7 @@ int libgzipf_file_open(
 		 function,
 		 filename );
 
-                goto on_error;
+		goto on_error;
 	}
 #if defined( HAVE_LIBGZIPF_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_grab_for_write(
@@ -590,12 +590,12 @@ int libgzipf_file_open_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -609,12 +609,12 @@ int libgzipf_file_open_wide(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -850,7 +850,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -1568,8 +1568,8 @@ int libgzipf_internal_file_read_deflate_block(
 		safe_uncompressed_block_size += (size_t) internal_file->zlib_stream.avail_out;
 
 		result = inflate(
-			  &( internal_file->zlib_stream ),
-			  Z_BLOCK );
+		          &( internal_file->zlib_stream ),
+		          Z_BLOCK );
 
 		safe_compressed_block_size   -= (size_t) internal_file->zlib_stream.avail_in;
 		safe_uncompressed_block_size -= (size_t) internal_file->zlib_stream.avail_out;
@@ -1600,7 +1600,7 @@ int libgzipf_internal_file_read_deflate_block(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unable to read compressed data: no progress possible.\n",
+				 "%s: unable to read compressed data: no progress possible.\n",
 				 function );
 			}
 #endif
@@ -1657,7 +1657,8 @@ int libgzipf_internal_file_read_deflate_block(
 	}
 	uncompressed_block_offset = internal_file->distance_data_size;
 
-	/* Do not flush the bit buffer */
+	/* Do not flush the bit buffer
+	 */
 
 	internal_file->bit_stream->byte_stream_size   = (size_t) read_count;
 	internal_file->bit_stream->byte_stream_offset = 0;
@@ -2875,11 +2876,11 @@ ssize_t libgzipf_file_read_buffer(
 	}
 #endif
 	read_count = libgzipf_internal_file_read_buffer_from_file_io_handle(
-		      internal_file,
-		      internal_file->file_io_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_file,
+	              internal_file->file_io_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -2981,11 +2982,11 @@ ssize_t libgzipf_file_read_buffer_at_offset(
 	else
 	{
 		read_count = libgzipf_internal_file_read_buffer_from_file_io_handle(
-			      internal_file,
-			      internal_file->file_io_handle,
-			      buffer,
-			      buffer_size,
-			      error );
+		              internal_file,
+		              internal_file->file_io_handle,
+		              buffer,
+		              buffer_size,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -3270,8 +3271,8 @@ int libgzipf_file_is_corrupted(
      libcerror_error_t **error )
 {
 	libgzipf_internal_file_t *internal_file = NULL;
-	static char *function                  = "libgzipf_file_is_corrupted";
-	int result                             = 0;
+	static char *function                   = "libgzipf_file_is_corrupted";
+	int result                              = 0;
 
 	if( file == NULL )
 	{

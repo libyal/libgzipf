@@ -63,15 +63,15 @@ int libgzipf_deflate_build_dynamic_huffman_trees(
 	uint8_t code_size_array[ 316 ];
 
 	libgzipf_huffman_tree_t *codes_tree = NULL;
-	static char *function              = "libgzipf_deflate_build_dynamic_huffman_trees";
-	uint32_t code_size                 = 0;
-	uint32_t code_size_index           = 0;
-	uint32_t code_size_sequence        = 0;
-	uint32_t number_of_code_sizes      = 0;
-	uint32_t number_of_distance_codes  = 0;
-	uint32_t number_of_literal_codes   = 0;
-	uint32_t times_to_repeat           = 0;
-	uint16_t symbol                    = 0;
+	static char *function               = "libgzipf_deflate_build_dynamic_huffman_trees";
+	uint32_t code_size                  = 0;
+	uint32_t code_size_index            = 0;
+	uint32_t code_size_sequence         = 0;
+	uint32_t number_of_code_sizes       = 0;
+	uint32_t number_of_distance_codes   = 0;
+	uint32_t number_of_literal_codes    = 0;
+	uint32_t times_to_repeat            = 0;
+	uint16_t symbol                     = 0;
 
 	if( libgzipf_bit_stream_get_value(
 	     bit_stream,
@@ -968,7 +968,8 @@ int libgzipf_deflate_read_data_header(
 	compression_method      = compression_data & 0x0f;
 	compression_information = compression_data >> 4;
 
-/* TODO validate check bits */
+	/* TODO validate check bits
+	 */
 	if( ( flags & 0x20 ) != 0 )
 	{
 		if( ( compressed_data_size < 6 )

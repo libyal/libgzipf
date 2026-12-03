@@ -21,8 +21,8 @@ AM_CPPFLAGS = \
 lib_LTLIBRARIES = libgzipf.la
 
 libgzipf_la_SOURCES = \
-	gzipf_member_header.h \
 	gzipf_member_footer.h \
+	gzipf_member_header.h \
 	libgzipf.c \
 	libgzipf_bit_stream.c libgzipf_bit_stream.h \
 	libgzipf_checksum.c libgzipf_checksum.h \
@@ -48,8 +48,8 @@ libgzipf_la_SOURCES = \
 	libgzipf_libuna.h \
 	libgzipf_member.c libgzipf_member.h \
 	libgzipf_member_descriptor.c libgzipf_member_descriptor.h \
-	libgzipf_member_header.c libgzipf_member_header.h \
 	libgzipf_member_footer.c libgzipf_member_footer.h \
+	libgzipf_member_header.c libgzipf_member_header.h \
 	libgzipf_notify.c libgzipf_notify.h \
 	libgzipf_segment_descriptor.c libgzipf_segment_descriptor.h \
 	libgzipf_support.c libgzipf_support.h \
@@ -76,9 +76,9 @@ libgzipf_la_LIBADD = \
 libgzipf_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libgzipf_definitions.h.in \
 	libgzipf.rc \
-	libgzipf.rc.in
+	libgzipf.rc.in \
+	libgzipf_definitions.h.in
 
 DISTCLEANFILES = \
 	libgzipf_definitions.h \

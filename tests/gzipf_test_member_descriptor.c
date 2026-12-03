@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -430,6 +431,46 @@ int gzipf_test_member_descriptor_get_utf8_name_size(
 	 result,
 	 1 );
 
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	member_descriptor->name = (uint8_t *) memory_allocate(
+	                                       9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->name",
+	 member_descriptor->name );
+
+	if( memory_copy(
+	     member_descriptor->name,
+	     "test.txt",
+	     9 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->name_size = 9;
+
+	result = libgzipf_member_descriptor_get_utf8_name_size(
+	          member_descriptor,
+	          &utf8_string_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 9 );
+
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
@@ -539,6 +580,22 @@ int gzipf_test_member_descriptor_get_utf8_name(
 
 	/* Test regular cases
 	 */
+	member_descriptor->name = (uint8_t *) memory_allocate(
+	                                       9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->name",
+	 member_descriptor->name );
+
+	if( memory_copy(
+	     member_descriptor->name,
+	     "test.txt",
+	     9 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->name_size = 9;
+
 	result = libgzipf_member_descriptor_get_utf8_name(
 	          member_descriptor,
 	          utf8_string,
@@ -706,6 +763,46 @@ int gzipf_test_member_descriptor_get_utf16_name_size(
 	 result,
 	 1 );
 
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	member_descriptor->name = (uint8_t *) memory_allocate(
+	                                       9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->name",
+	 member_descriptor->name );
+
+	if( memory_copy(
+	     member_descriptor->name,
+	     "test.txt",
+	     9 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->name_size = 9;
+
+	result = libgzipf_member_descriptor_get_utf16_name_size(
+	          member_descriptor,
+	          &utf16_string_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 9 );
+
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
@@ -815,6 +912,22 @@ int gzipf_test_member_descriptor_get_utf16_name(
 
 	/* Test regular cases
 	 */
+	member_descriptor->name = (uint8_t *) memory_allocate(
+	                                       9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->name",
+	 member_descriptor->name );
+
+	if( memory_copy(
+	     member_descriptor->name,
+	     "test.txt",
+	     9 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->name_size = 9;
+
 	result = libgzipf_member_descriptor_get_utf16_name(
 	          member_descriptor,
 	          utf16_string,
@@ -982,6 +1095,46 @@ int gzipf_test_member_descriptor_get_utf8_comments_size(
 	 result,
 	 1 );
 
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	member_descriptor->comments = (uint8_t *) memory_allocate(
+	                                           13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->comments",
+	 member_descriptor->comments );
+
+	if( memory_copy(
+	     member_descriptor->comments,
+	     "test comment",
+	     13 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->comments_size = 13;
+
+	result = libgzipf_member_descriptor_get_utf8_comments_size(
+	          member_descriptor,
+	          &utf8_string_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 13 );
+
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
@@ -1091,6 +1244,22 @@ int gzipf_test_member_descriptor_get_utf8_comments(
 
 	/* Test regular cases
 	 */
+	member_descriptor->comments = (uint8_t *) memory_allocate(
+	                                           13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->comments",
+	 member_descriptor->comments );
+
+	if( memory_copy(
+	     member_descriptor->comments,
+	     "test comment",
+	     13 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->comments_size = 13;
+
 	result = libgzipf_member_descriptor_get_utf8_comments(
 	          member_descriptor,
 	          utf8_string,
@@ -1258,6 +1427,46 @@ int gzipf_test_member_descriptor_get_utf16_comments_size(
 	 result,
 	 1 );
 
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	member_descriptor->comments = (uint8_t *) memory_allocate(
+	                                           13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->comments",
+	 member_descriptor->comments );
+
+	if( memory_copy(
+	     member_descriptor->comments,
+	     "test comment",
+	     13 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->comments_size = 13;
+
+	result = libgzipf_member_descriptor_get_utf16_comments_size(
+	          member_descriptor,
+	          &utf16_string_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 13 );
+
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
@@ -1367,6 +1576,22 @@ int gzipf_test_member_descriptor_get_utf16_comments(
 
 	/* Test regular cases
 	 */
+	member_descriptor->comments = (uint8_t *) memory_allocate(
+	                                           13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->comments",
+	 member_descriptor->comments );
+
+	if( memory_copy(
+	     member_descriptor->comments,
+	     "test comment",
+	     13 ) == NULL )
+	{
+		goto on_error;
+	}
+	member_descriptor->comments_size = 13;
+
 	result = libgzipf_member_descriptor_get_utf16_comments(
 	          member_descriptor,
 	          utf16_string,
@@ -1523,7 +1748,6 @@ int main(
 	 "libgzipf_member_descriptor_get_modification_time",
 	 gzipf_test_member_descriptor_get_modification_time );
 
-/* TODO
 	GZIPF_TEST_RUN(
 	 "libgzipf_member_descriptor_get_utf8_name_size",
 	 gzipf_test_member_descriptor_get_utf8_name_size );
@@ -1555,7 +1779,6 @@ int main(
 	GZIPF_TEST_RUN(
 	 "libgzipf_member_descriptor_get_utf16_comments",
 	 gzipf_test_member_descriptor_get_utf16_comments );
-*/
 
 #endif /* defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT ) */
 

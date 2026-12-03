@@ -802,7 +802,8 @@ int libgzipf_member_header_read_file_io_handle(
 	}
 	if( ( member_header->flags & 0x04 ) != 0 )
 	{
-/* TODO read 4 bytes and skip extra fields size */
+		/* TODO read 4 bytes and skip extra fields size
+		 */
 	}
 	if( ( member_header->flags & 0x08 ) != 0 )
 	{
@@ -840,7 +841,8 @@ int libgzipf_member_header_read_file_io_handle(
 	}
 	if( ( member_header->flags & 0x02 ) != 0 )
 	{
-/* TODO read and check checksum */
+		/* TODO read and check checksum
+		 */
 	}
 	return( 1 );
 

@@ -303,7 +303,7 @@ int info_handle_posix_time_value_fprint(
 	system_character_t date_time_string[ 32 ];
 
 	libfdatetime_posix_time_t *posix_time = NULL;
-	static char *function                 = "info_handle_posix_time_fprint";
+	static char *function                 = "info_handle_posix_time_value_fprint";
 	int result                            = 0;
 
 	if( info_handle == NULL )
@@ -356,18 +356,18 @@ int info_handle_posix_time_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_posix_time_copy_to_utf16_string(
-			  posix_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #else
 		result = libfdatetime_posix_time_copy_to_utf8_string(
-			  posix_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -439,14 +439,14 @@ int info_handle_member_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libgzipf_member_get_utf16_name_size(
-		  member,
-		  &value_string_size,
-		  error );
+	          member,
+	          &value_string_size,
+	          error );
 #else
 	result = libgzipf_member_get_utf8_name_size(
-		  member,
-		  &value_string_size,
-		  error );
+	          member,
+	          &value_string_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -462,7 +462,7 @@ int info_handle_member_fprint(
 	if( value_string_size > 0 )
 	{
 		value_string = system_string_allocate(
-				value_string_size );
+		                value_string_size );
 
 		if( value_string == NULL )
 		{
@@ -477,16 +477,16 @@ int info_handle_member_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libgzipf_member_get_utf16_name(
-			  member,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          member,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libgzipf_member_get_utf8_name(
-			  member,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          member,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -540,14 +540,14 @@ int info_handle_member_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libgzipf_member_get_utf16_comments_size(
-		  member,
-		  &value_string_size,
-		  error );
+	          member,
+	          &value_string_size,
+	          error );
 #else
 	result = libgzipf_member_get_utf8_comments_size(
-		  member,
-		  &value_string_size,
-		  error );
+	          member,
+	          &value_string_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -563,7 +563,7 @@ int info_handle_member_fprint(
 	if( value_string_size > 0 )
 	{
 		value_string = system_string_allocate(
-				value_string_size );
+		                value_string_size );
 
 		if( value_string == NULL )
 		{
@@ -578,16 +578,16 @@ int info_handle_member_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libgzipf_member_get_utf16_comments(
-			  member,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          member,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libgzipf_member_get_utf8_comments(
-			  member,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          member,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -610,9 +610,10 @@ int info_handle_member_fprint(
 
 		value_string = NULL;
 	}
-/* TODO print operating system */
-/* TODO print compressed data size */
-/* TODO print uncompressed data size */
+	/* TODO print operating system
+	 * TODO print compressed data size
+	 * TODO print uncompressed data size
+	 */
 
 	return( 1 );
 
@@ -692,7 +693,8 @@ int info_handle_file_fprint(
 	 "\tNumber of members\t\t: %d\n",
 	 number_of_members );
 
-/* TODO print more info */
+	/* TODO print more info
+	 */
 
 	is_corrupted = libgzipf_file_is_corrupted(
 	                info_handle->input_file,

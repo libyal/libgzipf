@@ -720,6 +720,7 @@ int mount_fuse_readdir(
 	int sub_file_entry_index              = 0;
 
 	GZIPFTOOLS_UNREFERENCED_PARAMETER( offset )
+	GZIPFTOOLS_UNREFERENCED_PARAMETER( file_info )
 
 #if defined( HAVE_LIBFUSE3 )
 	GZIPFTOOLS_UNREFERENCED_PARAMETER( flags )

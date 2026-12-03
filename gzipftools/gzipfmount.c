@@ -150,9 +150,9 @@ int main( int argc, char * const argv[] )
 	 * fuse: empty argv passed to fuse_session_new()
 	 */
 	char *fuse_argv[ 2 ]                        = { program, NULL };
-	struct fuse_args gzipfmount_fuse_arguments  = FUSE_ARGS_INIT(1, fuse_argv);
+	struct fuse_args gzipfmount_fuse_arguments   = FUSE_ARGS_INIT( 1, fuse_argv );
 #else
-	struct fuse_args gzipfmount_fuse_arguments  = FUSE_ARGS_INIT(0, NULL);
+	struct fuse_args gzipfmount_fuse_arguments   = FUSE_ARGS_INIT( 0, NULL );
 	struct fuse_chan *gzipfmount_fuse_channel   = NULL;
 #endif
 	struct fuse *gzipfmount_fuse_handle         = NULL;
@@ -163,8 +163,12 @@ int main( int argc, char * const argv[] )
 #endif
 
 #if defined( __MINGW32__ ) && defined( HAVE_MINGW_BINMODE )
-	_setmode( _fileno( stdout ), _O_BINARY );
-	_setmode( _fileno( stderr ), _O_BINARY );
+	_setmode(
+	 _fileno( stdout ),
+	 _O_BINARY );
+	_setmode(
+	 _fileno( stderr ),
+	 _O_BINARY );
 #endif
 
 	libcnotify_stream_set(
@@ -349,7 +353,8 @@ int main( int argc, char * const argv[] )
 	if( option_extended_options != NULL )
 	{
 #if defined( HAVE_LIBFUSE3 )
-		// fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		/* Avoid fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		 */
 		gzipfmount_fuse_arguments.argc = 0;
 		gzipfmount_fuse_arguments.argv = NULL;
 #endif

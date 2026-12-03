@@ -129,10 +129,10 @@ void gzipftools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBGZIPF_VERSION_STRING );
 }
 
@@ -150,10 +150,10 @@ void gzipftools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libgzipf %s",
-         program,
+	 program,
 	 LIBGZIPF_VERSION_STRING,
 	 LIBGZIPF_VERSION_STRING );
 
@@ -172,7 +172,7 @@ void gzipftools_output_version_detailed_fprint(
 	 ", libfdatetime %s",
 	 LIBFDATETIME_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }
