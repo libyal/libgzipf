@@ -188,7 +188,7 @@ int main(
 
 	GZIPF_TEST_RUN(
 	 "gzipftools_signal_handler",
-	 gzipf_test_tools_signal_handler )
+	 gzipf_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
@@ -201,11 +201,11 @@ int main(
 
 	GZIPF_TEST_RUN(
 	 "gzipftools_signal_attach",
-	 gzipf_test_tools_signal_attach )
+	 gzipf_test_tools_signal_attach );
 
 	GZIPF_TEST_RUN(
 	 "gzipftools_signal_detach",
-	 gzipf_test_tools_signal_detach )
+	 gzipf_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 

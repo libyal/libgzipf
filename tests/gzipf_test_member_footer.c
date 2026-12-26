@@ -305,11 +305,20 @@ int gzipf_test_member_footer_read_data(
 
 	/* Test regular cases
 	 */
+	libgzipf_notify_set_stream(
+	 NULL,
+	 NULL );
+	libgzipf_notify_set_verbose(
+	 1 );
+
 	result = libgzipf_member_footer_read_data(
 	          member_footer,
 	          gzipf_test_member_footer_data1,
 	          8,
 	          &error );
+
+	libgzipf_notify_set_verbose(
+	 0 );
 
 	GZIPF_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -689,7 +698,11 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif
 }
 

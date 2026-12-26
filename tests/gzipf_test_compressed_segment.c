@@ -450,6 +450,57 @@ int gzipf_test_compressed_segment_read_data(
 	 result,
 	 0 );
 
+#if ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL )
+	/* Test with non-zero bit offset (inflatePrime path)
+	 */
+	segment_descriptor->number_of_bits = 4;
+
+	result = libgzipf_compressed_segment_read_data(
+	          compressed_segment,
+	          segment_descriptor,
+	          gzipf_test_compressed_segment_data1,
+	          53,
+	          &error );
+
+	segment_descriptor->number_of_bits = 0;
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with truncated compressed data (Z_BUF_ERROR path)
+	 */
+/* TODO fix test
+	result = libgzipf_compressed_segment_read_data(
+	          compressed_segment,
+	          segment_descriptor,
+	          gzipf_test_compressed_segment_data1,
+	          10,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+*/
+
+#endif /* ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL ) */
+
 	/* Test error cases
 	 */
 	result = libgzipf_compressed_segment_read_data(
@@ -1174,6 +1225,10 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif
 }

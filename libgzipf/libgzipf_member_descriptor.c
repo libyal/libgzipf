@@ -85,7 +85,12 @@ int libgzipf_member_descriptor_initialize(
 		 "%s: unable to clear member descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *member_descriptor );
+
+		*member_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

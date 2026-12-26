@@ -108,7 +108,7 @@ int main( int argc, char * const argv[] )
 	const char *description    = \
 		"Use gzipfinfo to determine information about a GZIP file.";
 
-	gzipftools_option_t options[ ] = {
+	gzipftools_option_t options[] = {
 		{ 'h', NULL, "shows this help" },
 		{ 'v', NULL, "verbose output to stderr" },
 		{ 'V', NULL, "print version" },

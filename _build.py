@@ -2,6 +2,8 @@
 #
 # Script to build and install Python-bindings.
 #
+# Version: 20260510
+#
 # Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
 #
 # Refer to AUTHORS for acknowledgements.
@@ -18,8 +20,6 @@
 #
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
-#
-# Version: 20260510
 
 import glob
 import gzip

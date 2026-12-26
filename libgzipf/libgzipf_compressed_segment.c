@@ -526,16 +526,9 @@ int libgzipf_compressed_segment_read_data(
 	return( 1 );
 
 on_error:
-	if( inflateEnd(
-	     &zlib_stream ) != Z_OK )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-		 "%s: unable to finalize zlib stream.",
-		 function );
-	}
+	inflateEnd(
+	 &zlib_stream );
+
 	return( -1 );
 
 #else

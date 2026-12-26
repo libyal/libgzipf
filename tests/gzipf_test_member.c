@@ -1821,6 +1821,143 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libgzipf_member_get_operating_system function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_member_get_operating_system(
+     void )
+{
+	libcerror_error_t *error                        = NULL;
+	libgzipf_member_t *member                       = NULL;
+	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	uint8_t operating_system                        = 0;
+	int result                                      = 0;
+
+	/* Initialize test
+	 */
+	result = libgzipf_member_descriptor_initialize(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	member_descriptor->operating_system = 3;
+
+	result = libgzipf_member_initialize(
+	          &member,
+	          NULL,
+	          NULL,
+	          member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libgzipf_member_get_operating_system(
+	          member,
+	          &operating_system,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "operating_system",
+	 operating_system,
+	 3 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libgzipf_member_get_operating_system(
+	          NULL,
+	          &operating_system,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_member_get_operating_system(
+	          member,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libgzipf_member_free(
+	          &member,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_descriptor_free(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( member != NULL )
+	{
+		libgzipf_member_free(
+		 &member,
+		 NULL );
+	}
+	if( member_descriptor != NULL )
+	{
+		libgzipf_member_descriptor_free(
+		 &member_descriptor,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT ) */
 
 /* Tests the libgzipf_member_free function
@@ -1945,6 +2082,10 @@ int main(
 	GZIPF_TEST_RUN(
 	 "libgzipf_member_get_utf16_comments",
 	 gzipf_test_member_get_utf16_comments );
+
+	GZIPF_TEST_RUN(
+	 "libgzipf_member_get_operating_system",
+	 gzipf_test_member_get_operating_system );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT ) */
 

@@ -93,7 +93,12 @@ int libgzipf_member_header_initialize(
 		 "%s: unable to clear member header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *member_header );
+
+		*member_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -496,7 +501,8 @@ int libgzipf_member_header_read_comments(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 
 on_error:

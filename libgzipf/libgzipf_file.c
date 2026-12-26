@@ -115,7 +115,10 @@ int libgzipf_file_initialize(
 		 "%s: unable to clear file.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_file );
+
+		return( -1 );
 	}
 	if( libgzipf_io_handle_initialize(
 	     &( internal_file->io_handle ),
@@ -180,11 +183,24 @@ int libgzipf_file_initialize(
 on_error:
 	if( internal_file != NULL )
 	{
+		if( internal_file->segment_descriptors_array != NULL )
+		{
+			libcdata_array_free(
+			 &( internal_file->segment_descriptors_array ),
+			 NULL,
+			 NULL );
+		}
 		if( internal_file->member_descriptors_array != NULL )
 		{
 			libcdata_array_free(
 			 &( internal_file->member_descriptors_array ),
 			 NULL,
+			 NULL );
+		}
+		if( internal_file->io_handle != NULL )
+		{
+			libgzipf_io_handle_free(
+			 &( internal_file->io_handle ),
 			 NULL );
 		}
 		memory_free(
@@ -925,7 +941,8 @@ int libgzipf_file_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_file->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(

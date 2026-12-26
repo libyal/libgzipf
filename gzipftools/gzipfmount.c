@@ -114,7 +114,7 @@ int main( int argc, char * const argv[] )
 	const char *description = \
 		"Use gzipfmount to mount a GZIP file.";
 
-	gzipftools_option_t options[ ] = {
+	gzipftools_option_t options[] = {
 		{ 'h', NULL, "shows this help" },
 		{ 'v', NULL, "verbose output to stderr, while gzipfmount will remain running in the foreground" },
 		{ 'V', NULL, "print version" },
@@ -160,7 +160,7 @@ int main( int argc, char * const argv[] )
 #elif defined( HAVE_LIBDOKAN )
 	DOKAN_OPERATIONS gzipfmount_dokan_operations;
 	DOKAN_OPTIONS gzipfmount_dokan_options;
-#endif
+#endif /* defined( HAVE_LIBFUSE ) || defined( HAVE_LIBFUSE3 ) || defined( HAVE_LIBOSXFUSE ) */
 
 #if defined( __MINGW32__ ) && defined( HAVE_MINGW_BINMODE )
 	_setmode(

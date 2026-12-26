@@ -39,6 +39,7 @@ check_PROGRAMS = \
 	gzipf_test_bit_stream \
 	gzipf_test_checksum \
 	gzipf_test_compressed_segment \
+	gzipf_test_debug \
 	gzipf_test_deflate \
 	gzipf_test_error \
 	gzipf_test_file \
@@ -51,7 +52,11 @@ check_PROGRAMS = \
 	gzipf_test_notify \
 	gzipf_test_segment_descriptor \
 	gzipf_test_support \
+	gzipf_test_tools_getopt \
 	gzipf_test_tools_info_handle \
+	gzipf_test_tools_mount_file_entry \
+	gzipf_test_tools_mount_file_system \
+	gzipf_test_tools_mount_handle \
 	gzipf_test_tools_output \
 	gzipf_test_tools_signal
 
@@ -103,6 +108,27 @@ gzipf_test_compressed_segment_LDADD = \
 	@LIBCTHREADS_LIBADD@ \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@
+
+gzipf_test_debug_SOURCES = \
+	gzipf_test_debug.c \
+	gzipf_test_functions.c gzipf_test_functions.h \
+	gzipf_test_libbfio.h \
+	gzipf_test_libcerror.h \
+	gzipf_test_libgzipf.h \
+	gzipf_test_macros.h \
+	gzipf_test_unused.h
+
+gzipf_test_debug_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libgzipf/libgzipf.la \
+	@LIBCERROR_LIBADD@
 
 gzipf_test_deflate_SOURCES = \
 	gzipf_test_deflate.c \
@@ -295,6 +321,17 @@ gzipf_test_support_LDADD = \
 	../libgzipf/libgzipf.la \
 	@LIBCERROR_LIBADD@
 
+gzipf_test_tools_getopt_SOURCES = \
+	../gzipftools/gzipftools_getopt.c ../gzipftools/gzipftools_getopt.h \
+	gzipf_test_libcerror.h \
+	gzipf_test_macros.h \
+	gzipf_test_tools_getopt.c \
+	gzipf_test_unused.h
+
+gzipf_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCERROR_LIBADD@
+
 gzipf_test_tools_info_handle_SOURCES = \
 	../gzipftools/info_handle.c ../gzipftools/info_handle.h \
 	gzipf_test_libcerror.h \
@@ -306,6 +343,59 @@ gzipf_test_tools_info_handle_SOURCES = \
 gzipf_test_tools_info_handle_LDADD = \
 	@LIBFDATETIME_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
+	../libgzipf/libgzipf.la \
+	@LIBCERROR_LIBADD@
+
+gzipf_test_tools_mount_file_entry_SOURCES = \
+	../gzipftools/mount_file_entry.c ../gzipftools/mount_file_entry.h \
+	../gzipftools/mount_file_system.c ../gzipftools/mount_file_system.h \
+	gzipf_test_functions.c gzipf_test_functions.h \
+	gzipf_test_libbfio.h \
+	gzipf_test_libcerror.h \
+	gzipf_test_libgzipf.h \
+	gzipf_test_macros.h \
+	gzipf_test_memory.c gzipf_test_memory.h \
+	gzipf_test_tools_mount_file_entry.c \
+	gzipf_test_unused.h
+
+gzipf_test_tools_mount_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libgzipf/libgzipf.la \
+	@LIBCERROR_LIBADD@
+
+gzipf_test_tools_mount_file_system_SOURCES = \
+	../gzipftools/mount_file_system.c ../gzipftools/mount_file_system.h \
+	gzipf_test_libcerror.h \
+	gzipf_test_libgzipf.h \
+	gzipf_test_macros.h \
+	gzipf_test_memory.c gzipf_test_memory.h \
+	gzipf_test_tools_mount_file_system.c \
+	gzipf_test_unused.h
+
+gzipf_test_tools_mount_file_system_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libgzipf/libgzipf.la \
+	@LIBCERROR_LIBADD@
+
+gzipf_test_tools_mount_handle_SOURCES = \
+	../gzipftools/mount_file_entry.c ../gzipftools/mount_file_entry.h \
+	../gzipftools/mount_file_system.c ../gzipftools/mount_file_system.h \
+	../gzipftools/mount_handle.c ../gzipftools/mount_handle.h \
+	gzipf_test_libcerror.h \
+	gzipf_test_macros.h \
+	gzipf_test_memory.c gzipf_test_memory.h \
+	gzipf_test_tools_mount_handle.c \
+	gzipf_test_unused.h
+
+gzipf_test_tools_mount_handle_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libgzipf/libgzipf.la \
 	@LIBCERROR_LIBADD@
 

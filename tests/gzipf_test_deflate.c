@@ -1672,6 +1672,8 @@ on_error:
 int gzipf_test_deflate_calculate_adler32(
      void )
 {
+	uint8_t large_buffer[ 6000 ];
+
 	libcerror_error_t *error = NULL;
 	uint32_t checksum        = 0;
 	int result               = 0;
@@ -1694,6 +1696,34 @@ int gzipf_test_deflate_calculate_adler32(
 	 "checksum",
 	 checksum,
 	 (uint32_t) 0x304a56a4UL );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	if( memory_set(
+	     large_buffer,
+	     0xff,
+	     6000 ) == NULL )
+	{
+		goto on_error;
+	}
+	result = libgzipf_deflate_calculate_adler32(
+	          &checksum,
+	          large_buffer,
+	          6000,
+	          1,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum",
+	 checksum,
+	 (uint32_t) 0xa49759eaUL );
 
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -2519,12 +2549,643 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libgzipf_deflate_read_block_header function with all block types
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_deflate_read_block_header_types(
+     void )
+{
+	/* 4 x 3-bit headers: (0,0), (1,1), (0,2), (1,3) => 0b000, 0b011, 0b100, 0b111 => 0x18, 0x0f
+	 */
+	uint8_t header_data[ 2 ] = { 0x18, 0x0f };
+
+	libcerror_error_t *error          = NULL;
+	libgzipf_bit_stream_t *bit_stream = NULL;
+	uint8_t block_type                = 0;
+	uint8_t last_block_flag           = 0;
+	int result                        = 0;
+
+	/* Initialize test
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          header_data,
+	          2,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libgzipf_notify_set_stream(
+	 NULL,
+	 NULL );
+	libgzipf_notify_set_verbose(
+	 1 );
+
+	/* Test regular cases covering all 4 block types
+	 */
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "block_type",
+	 block_type,
+	 LIBGZIPF_DEFLATE_BLOCK_TYPE_UNCOMPRESSED );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "last_block_flag",
+	 last_block_flag,
+	 0 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "block_type",
+	 block_type,
+	 LIBGZIPF_DEFLATE_BLOCK_TYPE_HUFFMAN_FIXED );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "last_block_flag",
+	 last_block_flag,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "block_type",
+	 block_type,
+	 LIBGZIPF_DEFLATE_BLOCK_TYPE_HUFFMAN_DYNAMIC );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "last_block_flag",
+	 last_block_flag,
+	 0 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "block_type",
+	 block_type,
+	 LIBGZIPF_DEFLATE_BLOCK_TYPE_RESERVED );
+
+	GZIPF_TEST_ASSERT_EQUAL_UINT8(
+	 "last_block_flag",
+	 last_block_flag,
+	 1 );
+
+	libgzipf_notify_set_verbose(
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          NULL,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_deflate_read_block_header(
+	          NULL,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	libgzipf_notify_set_verbose(
+	 0 );
+
+	if( bit_stream != NULL )
+	{
+		libgzipf_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libgzipf_deflate_read_block function with uncompressed and error cases
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_deflate_read_block_uncompressed(
+     void )
+{
+	uint8_t bad_complement_data[ 5 ] = { 0x01, 0x05, 0x00, 0x00, 0x00 };
+	uint8_t empty_block_data[ 5 ]    = { 0x01, 0x00, 0x00, 0xff, 0xff };
+	uint8_t short_data[ 7 ]          = { 0x01, 0x05, 0x00, 0xfa, 0xff, 0x68, 0x65 };
+	uint8_t truncated_header[ 3 ]    = { 0x01, 0x05, 0x00 };
+	uint8_t uncompressed_block[ 10 ] = { 0x01, 0x05, 0x00, 0xfa, 0xff, 0x68, 0x65, 0x6c, 0x6c, 0x6f };
+	uint8_t uncompressed_data[ 16 ];
+
+	libcerror_error_t *error          = NULL;
+	libgzipf_bit_stream_t *bit_stream = NULL;
+	size_t uncompressed_data_offset   = 0;
+	uint8_t block_type                = 0;
+	uint8_t last_block_flag           = 0;
+	int result                        = 0;
+
+	/* Test valid uncompressed block (with non-zero skip_bits after 3-bit header)
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          uncompressed_block,
+	          10,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 5 );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "hello",
+	          5 );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test empty uncompressed block (block_size == 0)
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          empty_block_data,
+	          5,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 0 );
+
+	/* Test reserved block type error
+	 */
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          LIBGZIPF_DEFLATE_BLOCK_TYPE_RESERVED,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test mismatched complement in uncompressed block
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          bad_complement_data,
+	          5,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test truncated uncompressed block header
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          truncated_header,
+	          3,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test compressed data too small for uncompressed block
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          short_data,
+	          7,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test uncompressed data buffer too small
+	 */
+	result = libgzipf_bit_stream_initialize(
+	          &bit_stream,
+	          uncompressed_block,
+	          10,
+	          0,
+	          LIBGZIPF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libgzipf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( bit_stream != NULL )
+	{
+		libgzipf_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libgzipf_deflate_decompress function
  * Returns 1 if successful or 0 if not
  */
 int gzipf_test_deflate_decompress(
      void )
 {
+	uint8_t fixed_data[ 7 ]        = { 0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00 };
+	uint8_t invalid_block[ 2 ]     = { 0x07, 0x00 };
+	uint8_t uncompressed_block[ 10 ] = { 0x01, 0x05, 0x00, 0xfa, 0xff, 0x68, 0x65, 0x6c, 0x6c, 0x6f };
 	uint8_t uncompressed_data[ 8192 ];
 
 	libcerror_error_t *error      = NULL;
@@ -2554,8 +3215,153 @@ int gzipf_test_deflate_decompress(
 	 "error",
 	 error );
 
-	/* TODO: test uncompressed data too small
+	/* Test fixed Huffman block
 	 */
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress(
+	          fixed_data,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "hello",
+	          5 );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test uncompressed block
+	 */
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress(
+	          uncompressed_block,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases: empty data, reserved block, uncompressed buffer too small, size exceeds max
+	 */
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress(
+	          fixed_data,
+	          0,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress(
+	          invalid_block,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 2;
+
+	result = libgzipf_deflate_decompress(
+	          fixed_data,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libgzipf_deflate_decompress(
+	          fixed_data,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 
 	/* Test error cases
 	 */
@@ -2652,6 +3458,9 @@ on_error:
 int gzipf_test_deflate_decompress_zlib(
      void )
 {
+	uint8_t bad_checksum_zlib[ 13 ]  = { 0x78, 0x01, 0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t fixed_zlib[ 13 ]         = { 0x78, 0x01, 0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00, 0x06, 0x2c, 0x02, 0x15 };
+	uint8_t invalid_block_zlib[ 8 ]  = { 0x78, 0x01, 0x07, 0x00, 0x00, 0x00, 0x00, 0x01 };
 	uint8_t uncompressed_data[ 8192 ];
 
 	libcerror_error_t *error      = NULL;
@@ -2660,12 +3469,21 @@ int gzipf_test_deflate_decompress_zlib(
 
 	/* Test regular cases
 	 */
+	libgzipf_notify_set_stream(
+	 NULL,
+	 NULL );
+	libgzipf_notify_set_verbose(
+	 1 );
+
 	result = libgzipf_deflate_decompress_zlib(
 	          gzipf_test_deflate_compressed_data,
 	          2627,
 	          uncompressed_data,
 	          &uncompressed_data_size,
 	          &error );
+
+	libgzipf_notify_set_verbose(
+	 0 );
 
 	GZIPF_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2681,8 +3499,139 @@ int gzipf_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-	/* TODO: test uncompressed data too small
+	/* Test fixed Huffman zlib stream
 	 */
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test bad checksum, invalid header, reserved block, buffer too small, size > SSIZE_MAX
+	 */
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress_zlib(
+	          bad_checksum_zlib,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          1,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 16;
+
+	result = libgzipf_deflate_decompress_zlib(
+	          invalid_block_zlib,
+	          8,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 2;
+
+	result = libgzipf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libgzipf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 
 	/* Test error cases
 	 */
@@ -2821,8 +3770,20 @@ int main(
 	 gzipf_test_deflate_read_data_header );
 
 	GZIPF_TEST_RUN(
+	 "libgzipf_deflate_read_block_header",
+	 gzipf_test_deflate_read_block_header );
+
+	GZIPF_TEST_RUN(
+	 "libgzipf_deflate_read_block_header_types",
+	 gzipf_test_deflate_read_block_header_types );
+
+	GZIPF_TEST_RUN(
 	 "libgzipf_deflate_read_block",
 	 gzipf_test_deflate_read_block );
+
+	GZIPF_TEST_RUN(
+	 "libgzipf_deflate_read_block_uncompressed",
+	 gzipf_test_deflate_read_block_uncompressed );
 
 	GZIPF_TEST_RUN(
 	 "libgzipf_deflate_decompress",
@@ -2841,6 +3802,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT ) */
+#endif
 }
 

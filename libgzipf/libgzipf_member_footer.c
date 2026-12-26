@@ -91,7 +91,12 @@ int libgzipf_member_footer_initialize(
 		 "%s: unable to clear member footer.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *member_footer );
+
+		*member_footer = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

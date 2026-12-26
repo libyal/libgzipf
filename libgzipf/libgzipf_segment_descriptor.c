@@ -85,7 +85,12 @@ int libgzipf_segment_descriptor_initialize(
 		 "%s: unable to clear segment descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *segment_descriptor );
+
+		*segment_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

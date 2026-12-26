@@ -48,6 +48,8 @@ int gzipf_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+	/* Test regular cases
+	 */
 	result = gzipftools_output_initialize(
 	          _IONBF,
 	          &error );
@@ -61,6 +63,24 @@ int gzipf_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error cases
+	 */
+	result = gzipftools_output_initialize(
+	          -1,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -68,6 +88,138 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the gzipftools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_tools_output_copyright_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	stream = tmpfile();
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	/* Test regular cases
+	 */
+	gzipftools_output_copyright_fprint(
+	 stream );
+
+	/* Test error cases
+	 */
+	gzipftools_output_copyright_fprint(
+	 NULL );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the gzipftools_output_version_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_tools_output_version_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	stream = tmpfile();
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	/* Test regular cases
+	 */
+	gzipftools_output_version_fprint(
+	 stream,
+	 "gzipfinfo" );
+
+	/* Test error cases
+	 */
+	gzipftools_output_version_fprint(
+	 NULL,
+	 "gzipfinfo" );
+
+	gzipftools_output_version_fprint(
+	 stream,
+	 NULL );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the gzipftools_output_version_detailed_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_tools_output_version_detailed_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	stream = tmpfile();
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	/* Test regular cases
+	 */
+	gzipftools_output_version_detailed_fprint(
+	 stream,
+	 "gzipfinfo" );
+
+	/* Test error cases
+	 */
+	gzipftools_output_version_detailed_fprint(
+	 NULL,
+	 "gzipfinfo" );
+
+	gzipftools_output_version_detailed_fprint(
+	 stream,
+	 NULL );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
 	}
 	return( 0 );
 }
@@ -89,20 +241,22 @@ int main(
 
 	GZIPF_TEST_RUN(
 	 "gzipftools_output_initialize",
-	 gzipf_test_tools_output_initialize )
+	 gzipf_test_tools_output_initialize );
 
-	/* TODO add tests for gzipftools_output_copyright_fprint
-	 */
+	GZIPF_TEST_RUN(
+	 "gzipftools_output_copyright_fprint",
+	 gzipf_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for gzipftools_output_version_fprint
-	 */
+	GZIPF_TEST_RUN(
+	 "gzipftools_output_version_fprint",
+	 gzipf_test_tools_output_version_fprint );
 
-	/* TODO add tests for gzipftools_output_version_detailed_fprint
-	 */
+	GZIPF_TEST_RUN(
+	 "gzipftools_output_version_detailed_fprint",
+	 gzipf_test_tools_output_version_detailed_fprint );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

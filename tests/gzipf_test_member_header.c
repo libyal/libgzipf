@@ -1200,8 +1200,14 @@ int gzipf_test_member_header_read_file_io_handle(
 	 result,
 	 1 );
 
-	/* Test regular case with FTEXT and FNAME flags
+	/* Test regular case with FTEXT and FNAME flags and verbose output
 	 */
+	libgzipf_notify_set_stream(
+	 NULL,
+	 NULL );
+	libgzipf_notify_set_verbose(
+	 1 );
+
 	result = libgzipf_member_header_initialize(
 	          &member_header,
 	          &error );
@@ -1241,6 +1247,26 @@ int gzipf_test_member_header_read_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test error case where name is already set
+	 */
+	result = libgzipf_member_header_read_file_io_handle(
+	          member_header,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	result = gzipf_test_close_file_io_handle(
 	          &file_io_handle,
 	          &error );
@@ -1259,7 +1285,7 @@ int gzipf_test_member_header_read_file_io_handle(
 	 result,
 	 1 );
 
-	/* Test unsupported flags error case
+	/* Test FNAME + FCOMMENT regular and error cases
 	 */
 	result = libgzipf_member_header_initialize(
 	          &member_header,
@@ -1316,6 +1342,9 @@ int gzipf_test_member_header_read_file_io_handle(
 	 "result",
 	 result,
 	 1 );
+
+	libgzipf_notify_set_verbose(
+	 0 );
 
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "member_header",
@@ -1395,7 +1424,11 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif
 }
 
