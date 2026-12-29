@@ -54,7 +54,7 @@ int gzipf_test_tools_mount_handle_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 3;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -281,9 +281,14 @@ int gzipf_test_tools_mount_handle_operations(
 	FILE *file_stream              = NULL;
 	libcerror_error_t *error       = NULL;
 	mount_file_entry_t *file_entry = NULL;
+	mount_file_system_t *saved_fs  = NULL;
 	mount_handle_t *mount_handle   = NULL;
 	size_t write_count             = 0;
 	int result                     = 0;
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int test_number                = 0;
+#endif
 
 	/* Create temporary GZIP file
 	 */
@@ -540,6 +545,107 @@ int gzipf_test_tools_mount_handle_operations(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	/* Test get_file_entry_by_path and open with malloc failing
+	 */
+	gzipf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_handle_get_file_entry_by_path(
+	          mount_handle,
+	          _SYSTEM_STRING( "/" ),
+	          &file_entry,
+	          &error );
+
+	if( gzipf_test_malloc_attempts_before_fail != -1 )
+	{
+		gzipf_test_malloc_attempts_before_fail = -1;
+
+		if( file_entry != NULL )
+		{
+			mount_file_entry_free(
+			 &file_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	gzipf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_handle_get_file_entry_by_path(
+	          mount_handle,
+	          _SYSTEM_STRING( "/gzipf1" ),
+	          &file_entry,
+	          &error );
+
+	if( gzipf_test_malloc_attempts_before_fail != -1 )
+	{
+		gzipf_test_malloc_attempts_before_fail = -1;
+
+		if( file_entry != NULL )
+		{
+			mount_file_entry_free(
+			 &file_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = mount_handle_open(
+		          mount_handle,
+		          _SYSTEM_STRING( "gzipf_test_tools_mount_handle.tmp" ),
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
 	/* Test signal_abort
 	 */
 	result = mount_handle_signal_abort(
@@ -576,6 +682,65 @@ int gzipf_test_tools_mount_handle_operations(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test error cases when file_system is NULL
+	 */
+	saved_fs                  = mount_handle->file_system;
+	mount_handle->file_system = NULL;
+
+	result = mount_handle_signal_abort(
+	          mount_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_handle_open(
+	          mount_handle,
+	          _SYSTEM_STRING( "gzipf_test_tools_mount_handle.tmp" ),
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_handle_get_file_entry_by_path(
+	          mount_handle,
+	          _SYSTEM_STRING( "/gzipf1" ),
+	          &file_entry,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_handle_close(
+	          mount_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	mount_handle->file_system = saved_fs;
+	saved_fs                  = NULL;
 
 	result = mount_handle_close(
 	          mount_handle,

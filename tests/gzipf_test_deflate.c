@@ -1675,6 +1675,7 @@ int gzipf_test_deflate_calculate_adler32(
 	uint8_t large_buffer[ 6000 ];
 
 	libcerror_error_t *error = NULL;
+	void *memset_result      = NULL;
 	uint32_t checksum        = 0;
 	int result               = 0;
 
@@ -1701,13 +1702,14 @@ int gzipf_test_deflate_calculate_adler32(
 	 "error",
 	 error );
 
-	if( memory_set(
-	     large_buffer,
-	     0xff,
-	     6000 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 large_buffer,
+	                 0xff,
+	                 6000 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 	result = libgzipf_deflate_calculate_adler32(
 	          &checksum,
 	          large_buffer,

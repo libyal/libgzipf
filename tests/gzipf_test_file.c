@@ -223,7 +223,7 @@ int gzipf_test_file_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 6;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -2895,6 +2895,7 @@ int gzipf_test_file_open_memory(
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
 	libgzipf_file_t *file            = NULL;
+	void *memcpy_result              = NULL;
 	ssize_t read_count               = 0;
 	int result                       = 0;
 
@@ -3171,13 +3172,14 @@ int gzipf_test_file_open_memory(
 
 	/* Test corrupted CRC footer detection
 	 */
-	if( memory_copy(
-	     corrupted_data,
-	     gzipf_test_file_data1,
-	     179 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 corrupted_data,
+	                 gzipf_test_file_data1,
+	                 179 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	/* Flip a bit in the first member CRC-32 footer
 	 */
 	corrupted_data[ 82 ] ^= 0xff;
@@ -3396,8 +3398,19 @@ on_error:
 int gzipf_test_internal_file_open_read(
      libgzipf_file_t *file )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	uint8_t small_data[ 4 ] = { 0x1f, 0x8b, 0x08, 0x00 };
+
+	libbfio_handle_t *file_io_handle         = NULL;
+	libcerror_error_t *error                 = NULL;
+	libgzipf_file_t *test_file               = NULL;
+	libgzipf_internal_file_t *internal_file  = NULL;
+	libgzipf_io_handle_t *saved_io_handle    = NULL;
+	int result                               = 0;
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int number_of_malloc_fail_tests          = 10;
+	int test_number                          = 0;
+#endif
 
 	/* Test error cases
 	 */
@@ -3435,6 +3448,229 @@ int gzipf_test_internal_file_open_read(
 	libcerror_error_free(
 	 &error );
 
+	/* Test missing io_handle, cache already set, get_size failure, and file_size < 10
+	 */
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_file = (libgzipf_internal_file_t *) test_file;
+
+	saved_io_handle          = internal_file->io_handle;
+	internal_file->io_handle = NULL;
+
+	result = libgzipf_internal_file_open_read(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	internal_file->io_handle = saved_io_handle;
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_file->compressed_segments_cache = (libfcache_cache_t *) 0x12345678UL;
+
+	result = libgzipf_internal_file_open_read(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	internal_file->compressed_segments_cache = NULL;
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with NULL file_io_handle (libbfio_handle_get_size fails)
+	 */
+	result = libgzipf_internal_file_open_read(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test with file size < 10 bytes
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          small_data,
+	          4,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_internal_file_open_read(
+	          (libgzipf_internal_file_t *) test_file,
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	/* Test libgzipf_internal_file_open_read with malloc failing
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          gzipf_test_file_data1,
+	          179,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libgzipf_file_initialize(
+		          &test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = libgzipf_internal_file_open_read(
+		          (libgzipf_internal_file_t *) test_file,
+		          file_io_handle,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+
+			if( test_file != NULL )
+			{
+				libgzipf_file_close(
+				 test_file,
+				 NULL );
+				libgzipf_file_free(
+				 &test_file,
+				 NULL );
+			}
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+
+			result = libgzipf_file_free(
+			          &test_file,
+			          &error );
+
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+	}
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -3442,6 +3678,1053 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( test_file != NULL )
+	{
+		libgzipf_file_free(
+		 &test_file,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libgzipf_internal_file_read_deflate_block, stream, header, footer, members,
+ * and get_compressed_segment_at_offset functions
+ * Returns 1 if successful or 0 if not
+ */
+int gzipf_test_internal_file_read_functions(
+     libgzipf_file_t *file )
+{
+	uint8_t bad_deflate_data[ 24 ] = {
+		0x1f, 0x8b, 0x08, 0x00, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03,
+		0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00 };
+	uint8_t truncated_deflate_data[ 12 ] = {
+		0x1f, 0x8b, 0x08, 0x00, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03,
+		0x01, 0x07 };
+	uint8_t truncated_footer_data[ 25 ] = {
+		0x1f, 0x8b, 0x08, 0x00, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03,
+		0x01, 0x05, 0x00, 0xfa, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f,
+		0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t two_block_data[ 43 ] = {
+		0x1f, 0x8b, 0x08, 0x09, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03,
+		0x6f, 0x6e, 0x65, 0x2e, 0x74, 0x78, 0x74, 0x00,
+		0x00, 0x07, 0x00, 0xf8, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x2c, 0x20,
+		0x01, 0x00, 0x00, 0xff, 0xff,
+		0x05, 0x6f, 0x57, 0xde, 0x07, 0x00, 0x00, 0x00 };
+	uint8_t small_data[ 4 ] = { 0x1f, 0x8b, 0x08, 0x00 };
+
+	libbfio_handle_t *file_io_handle                = NULL;
+	libcerror_error_t *error                        = NULL;
+	libgzipf_compressed_segment_t *compressed_seg   = NULL;
+	libgzipf_file_t *test_file                      = NULL;
+	libgzipf_internal_file_t *internal_file         = NULL;
+	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	size64_t uncompressed_data_size                 = 0;
+	off64_t element_data_offset                     = 0;
+	size_t compressed_block_size                    = 0;
+	size_t uncompressed_block_size                  = 0;
+	uint8_t decompression_error                     = 0;
+	uint8_t is_last_block                           = 0;
+	int is_corrupted                                = 0;
+	int result                                      = 0;
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int number_of_malloc_fail_tests                 = 5;
+	int test_number                                 = 0;
+#endif
+
+	internal_file = (libgzipf_internal_file_t *) file;
+
+	result = libgzipf_member_descriptor_initialize(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test libgzipf_internal_file_read_deflate_block argument errors
+	 */
+	result = libgzipf_internal_file_read_deflate_block(
+	          NULL,
+	          internal_file->file_io_handle,
+	          0,
+	          member_descriptor,
+	          &compressed_block_size,
+	          &uncompressed_block_size,
+	          &is_last_block,
+	          &decompression_error,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_block(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          NULL,
+	          &compressed_block_size,
+	          &uncompressed_block_size,
+	          &is_last_block,
+	          &decompression_error,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_block(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          member_descriptor,
+	          NULL,
+	          &uncompressed_block_size,
+	          &is_last_block,
+	          &decompression_error,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_block(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          member_descriptor,
+	          &compressed_block_size,
+	          NULL,
+	          &is_last_block,
+	          &decompression_error,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_block(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          member_descriptor,
+	          &compressed_block_size,
+	          &uncompressed_block_size,
+	          NULL,
+	          &decompression_error,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_block(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          member_descriptor,
+	          &compressed_block_size,
+	          &uncompressed_block_size,
+	          &is_last_block,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_block(
+	          internal_file,
+	          NULL,
+	          0,
+	          member_descriptor,
+	          &compressed_block_size,
+	          &uncompressed_block_size,
+	          &is_last_block,
+	          &decompression_error,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libgzipf_internal_file_read_deflate_stream argument errors
+	 */
+	result = libgzipf_internal_file_read_deflate_stream(
+	          NULL,
+	          internal_file->file_io_handle,
+	          member_descriptor,
+	          -1,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_deflate_stream(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          NULL,
+	          -1,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libgzipf_internal_file_read_member_header argument errors
+	 */
+	result = libgzipf_internal_file_read_member_header(
+	          NULL,
+	          internal_file->file_io_handle,
+	          0,
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_member_header(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_member_header(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libgzipf_internal_file_read_member_footer argument errors
+	 */
+	result = libgzipf_internal_file_read_member_footer(
+	          NULL,
+	          internal_file->file_io_handle,
+	          0,
+	          member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_read_member_footer(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libgzipf_internal_file_read_members argument errors
+	 */
+	result = libgzipf_internal_file_read_members(
+	          NULL,
+	          internal_file->file_io_handle,
+	          -1,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libgzipf_internal_file_get_compressed_segment_at_offset argument errors
+	 */
+	result = libgzipf_internal_file_get_compressed_segment_at_offset(
+	          NULL,
+	          internal_file->file_io_handle,
+	          0,
+	          &element_data_offset,
+	          &compressed_seg,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_internal_file_get_compressed_segment_at_offset(
+	          internal_file,
+	          internal_file->file_io_handle,
+	          -1,
+	          &element_data_offset,
+	          &compressed_seg,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_member_descriptor_free(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test invalid DEFLATE data (Z_DATA_ERROR path)
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          bad_deflate_data,
+	          24,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_open_file_io_handle(
+	          test_file,
+	          file_io_handle,
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_get_uncompressed_data_size(
+	          test_file,
+	          &uncompressed_data_size,
+	          &error );
+
+#if ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL )
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+#else
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	is_corrupted = libgzipf_file_is_corrupted(
+	                test_file,
+	                &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "is_corrupted",
+	 is_corrupted,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL ) */
+
+	result = libgzipf_file_close(
+	          test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test truncated DEFLATE data (Z_BUF_ERROR path)
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          truncated_deflate_data,
+	          12,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_open_file_io_handle(
+	          test_file,
+	          file_io_handle,
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_get_uncompressed_data_size(
+	          test_file,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	is_corrupted = libgzipf_file_is_corrupted(
+	                test_file,
+	                &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "is_corrupted",
+	 is_corrupted,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libgzipf_file_close(
+	          test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test truncated member footer
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          truncated_footer_data,
+	          25,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_open_file_io_handle(
+	          test_file,
+	          file_io_handle,
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_get_uncompressed_data_size(
+	          test_file,
+	          &uncompressed_data_size,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_file_close(
+	          test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test two-block GZIP member and early offset break
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          two_block_data,
+	          43,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_open_file_io_handle(
+	          test_file,
+	          file_io_handle,
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_internal_file_read_member_header(
+	          (libgzipf_internal_file_t *) test_file,
+	          file_io_handle,
+	          0,
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_internal_file_read_deflate_stream(
+	          (libgzipf_internal_file_t *) test_file,
+	          file_io_handle,
+	          member_descriptor,
+	          100,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_internal_file_read_deflate_stream(
+	          (libgzipf_internal_file_t *) test_file,
+	          file_io_handle,
+	          member_descriptor,
+	          -1,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_descriptor_free(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_close(
+	          test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test libgzipf_file_open_file_io_handle with file_size < 10 (open_read failure)
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          small_data,
+	          4,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_open_file_io_handle(
+	          test_file,
+	          file_io_handle,
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test libgzipf_file_open and libgzipf_file_open_wide with nonexistent file
+	 */
+	result = libgzipf_file_initialize(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_file_open(
+	          test_file,
+	          "nonexistent_gzipf_test.gz",
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	result = libgzipf_file_open_wide(
+	          test_file,
+	          L"nonexistent_gzipf_test.gz",
+	          LIBGZIPF_OPEN_READ,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	result = libgzipf_file_free(
+	          &test_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	/* Test libgzipf_internal_file_read_member_header and read_member_footer with malloc failing
+	 */
+	result = gzipf_test_open_file_io_handle(
+	          &file_io_handle,
+	          gzipf_test_file_data1,
+	          179,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libgzipf_file_initialize(
+		          &test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libgzipf_file_open_file_io_handle(
+		          test_file,
+		          file_io_handle,
+		          LIBGZIPF_OPEN_READ,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = libgzipf_internal_file_read_member_header(
+		          (libgzipf_internal_file_t *) test_file,
+		          file_io_handle,
+		          0,
+		          &member_descriptor,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+
+			if( member_descriptor != NULL )
+			{
+				libgzipf_member_descriptor_free(
+				 &member_descriptor,
+				 NULL );
+			}
+		}
+		else
+		{
+			if( result == -1 )
+			{
+				GZIPF_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+			else
+			{
+				GZIPF_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+			}
+		}
+		result = libgzipf_file_close(
+		          test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libgzipf_file_free(
+		          &test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test libgzipf_internal_file_read_members with malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < 12;
+	     test_number++ )
+	{
+		result = libgzipf_file_initialize(
+		          &test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libgzipf_file_open_file_io_handle(
+		          test_file,
+		          file_io_handle,
+		          LIBGZIPF_OPEN_READ,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = libgzipf_internal_file_read_members(
+		          (libgzipf_internal_file_t *) test_file,
+		          file_io_handle,
+		          -1,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			if( result == -1 )
+			{
+				GZIPF_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+			else
+			{
+				GZIPF_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+			}
+		}
+		result = libgzipf_file_close(
+		          test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libgzipf_file_free(
+		          &test_file,
+		          &error );
+
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	result = gzipf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( member_descriptor != NULL )
+	{
+		libgzipf_member_descriptor_free(
+		 &member_descriptor,
+		 NULL );
+	}
+	if( test_file != NULL )
+	{
+		libgzipf_file_free(
+		 &test_file,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -3560,6 +4843,7 @@ int gzipf_test_file_open_read_in_memory(
 	libcerror_error_t *error         = NULL;
 	libgzipf_file_t *file            = NULL;
 	libgzipf_member_t *member        = NULL;
+	void *memcpy_result              = NULL;
 	size64_t uncompressed_data_size  = 0;
 	ssize_t read_count               = 0;
 	uint8_t operating_system         = 0;
@@ -3733,13 +5017,14 @@ int gzipf_test_file_open_read_in_memory(
 
 	/* Test corrupted GZIP stream (CRC mismatch in member footer)
 	 */
-	if( memory_copy(
-	     corrupted_data,
-	     multi_member_data,
-	     38 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 corrupted_data,
+	                 multi_member_data,
+	                 38 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	corrupted_data[ 30 ] ^= 0xff;
 
 	result = gzipf_test_open_file_io_handle(
@@ -3819,13 +5104,14 @@ int gzipf_test_file_open_read_in_memory(
 
 	/* Test corrupted GZIP stream (uncompressed size mismatch in member footer)
 	 */
-	if( memory_copy(
-	     corrupted_data,
-	     multi_member_data,
-	     38 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 corrupted_data,
+	                 multi_member_data,
+	                 38 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	corrupted_data[ 34 ] = 0x99;
 
 	result = gzipf_test_open_file_io_handle(
@@ -3905,13 +5191,14 @@ int gzipf_test_file_open_read_in_memory(
 
 	/* Test corrupted GZIP stream (valid member 1 + corrupted 2nd member header)
 	 */
-	if( memory_copy(
-	     corrupted_data,
-	     multi_member_data,
-	     48 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 corrupted_data,
+	                 multi_member_data,
+	                 48 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	corrupted_data[ 38 ] = 0x00;
 	corrupted_data[ 39 ] = 0x00;
 
@@ -4232,8 +5519,10 @@ int main(
 		 gzipf_test_internal_file_open_read,
 		 file );
 
-		/* TODO: add tests for libgzipf_internal_file_read_deflate_compressed_stream
-		 */
+		GZIPF_TEST_RUN_WITH_ARGS(
+		 "libgzipf_internal_file_read_functions",
+		 gzipf_test_internal_file_read_functions,
+		 file );
 
 		GZIPF_TEST_RUN_WITH_ARGS(
 		 "libgzipf_internal_file_read_buffer_from_file_io_handle",

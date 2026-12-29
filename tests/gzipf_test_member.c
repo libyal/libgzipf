@@ -48,7 +48,8 @@ int gzipf_test_member_create_descriptor(
      int with_strings,
      libcerror_error_t **error )
 {
-	int result = 0;
+	void *memcpy_result = NULL;
+	int result          = 0;
 
 	result = libgzipf_member_descriptor_initialize(
 	          member_descriptor,
@@ -78,13 +79,15 @@ int gzipf_test_member_create_descriptor(
 		 "member_descriptor->name",
 		 ( *member_descriptor )->name );
 
-		if( memory_copy(
-		     ( *member_descriptor )->name,
-		     "test.txt",
-		     9 ) == NULL )
-		{
-			goto on_error;
-		}
+		memcpy_result = memory_copy(
+		                 ( *member_descriptor )->name,
+		                 "test.txt",
+		                 9 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
+
 		( *member_descriptor )->name_size = 9;
 
 		( *member_descriptor )->comments = (uint8_t *) memory_allocate(
@@ -94,13 +97,15 @@ int gzipf_test_member_create_descriptor(
 		 "member_descriptor->comments",
 		 ( *member_descriptor )->comments );
 
-		if( memory_copy(
-		     ( *member_descriptor )->comments,
-		     "test comment",
-		     13 ) == NULL )
-		{
-			goto on_error;
-		}
+		memcpy_result = memory_copy(
+		                 ( *member_descriptor )->comments,
+		                 "test comment",
+		                 13 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
+
 		( *member_descriptor )->comments_size = 13;
 	}
 	return( 1 );
@@ -128,7 +133,7 @@ int gzipf_test_member_initialize(
 	int result                                      = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_malloc_fail_tests                 = 1;
+	int number_of_malloc_fail_tests                 = 2;
 	int number_of_memset_fail_tests                 = 1;
 	int test_number                                 = 0;
 #endif

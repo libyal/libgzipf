@@ -273,6 +273,7 @@ gzipf_test_member_header_LDADD = \
 	@LIBCERROR_LIBADD@
 
 gzipf_test_notify_SOURCES = \
+	gzipf_test_function_hooks.c gzipf_test_function_hooks.h \
 	gzipf_test_libcerror.h \
 	gzipf_test_libgzipf.h \
 	gzipf_test_macros.h \
@@ -334,6 +335,7 @@ gzipf_test_tools_getopt_LDADD = \
 
 gzipf_test_tools_info_handle_SOURCES = \
 	../gzipftools/info_handle.c ../gzipftools/info_handle.h \
+	gzipf_test_function_hooks.c gzipf_test_function_hooks.h \
 	gzipf_test_libcerror.h \
 	gzipf_test_macros.h \
 	gzipf_test_memory.c gzipf_test_memory.h \
@@ -413,6 +415,7 @@ gzipf_test_tools_output_LDADD = \
 
 gzipf_test_tools_signal_SOURCES = \
 	../gzipftools/gzipftools_signal.c ../gzipftools/gzipftools_signal.h \
+	gzipf_test_function_hooks.c gzipf_test_function_hooks.h \
 	gzipf_test_libcerror.h \
 	gzipf_test_macros.h \
 	gzipf_test_tools_signal.c \

@@ -207,8 +207,13 @@ int gzipf_test_check_file_signature(
 {
 	char narrow_source[ 256 ];
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 4;
+	int test_number                 = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -278,35 +283,56 @@ int gzipf_test_check_file_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libgzipf_check_file_signature(
+	          "nonexistent_file.gz",
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_GZIPF_TEST_MEMORY )
 
-		/* Test libgzipf_check_file_signature with malloc failing in libbfio_file_initialize
-		 */
-		gzipf_test_malloc_attempts_before_fail = 0;
-
-		result = libgzipf_check_file_signature(
-		          narrow_source,
-		          &error );
-
-		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		for( test_number = 0;
+		     test_number < number_of_malloc_fail_tests;
+		     test_number++ )
 		{
-			gzipf_test_malloc_attempts_before_fail = -1;
-		}
-		else
-		{
-			GZIPF_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
+			/* Test libgzipf_check_file_signature with malloc failing
+			 */
+			gzipf_test_malloc_attempts_before_fail = test_number;
 
-			GZIPF_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
+			result = libgzipf_check_file_signature(
+			          narrow_source,
+			          &error );
 
-			libcerror_error_free(
-			 &error );
+			if( gzipf_test_malloc_attempts_before_fail != -1 )
+			{
+				gzipf_test_malloc_attempts_before_fail = -1;
+			}
+			else
+			{
+				GZIPF_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				GZIPF_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
 		}
 #endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
 	}
@@ -331,8 +357,13 @@ int gzipf_test_check_file_signature_wide(
 {
 	wchar_t wide_source[ 256 ];
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 4;
+	int test_number                 = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -402,35 +433,56 @@ int gzipf_test_check_file_signature_wide(
 	libcerror_error_free(
 	 &error );
 
+	result = libgzipf_check_file_signature_wide(
+	          L"nonexistent_file.gz",
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_GZIPF_TEST_MEMORY )
 
-		/* Test libgzipf_check_file_signature_wide with malloc failing in libbfio_file_initialize
-		 */
-		gzipf_test_malloc_attempts_before_fail = 0;
-
-		result = libgzipf_check_file_signature_wide(
-		          wide_source,
-		          &error );
-
-		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		for( test_number = 0;
+		     test_number < number_of_malloc_fail_tests;
+		     test_number++ )
 		{
-			gzipf_test_malloc_attempts_before_fail = -1;
-		}
-		else
-		{
-			GZIPF_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
+			/* Test libgzipf_check_file_signature_wide with malloc failing
+			 */
+			gzipf_test_malloc_attempts_before_fail = test_number;
 
-			GZIPF_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
+			result = libgzipf_check_file_signature_wide(
+			          wide_source,
+			          &error );
 
-			libcerror_error_free(
-			 &error );
+			if( gzipf_test_malloc_attempts_before_fail != -1 )
+			{
+				gzipf_test_malloc_attempts_before_fail = -1;
+			}
+			else
+			{
+				GZIPF_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				GZIPF_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
 		}
 #endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
 	}
@@ -746,6 +798,73 @@ int gzipf_test_check_file_signature_file_io_handle(
 	 "result",
 	 result,
 	 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with a closed nonexistent file
+	 */
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          "nonexistent_file.gz",
+	          19,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libgzipf_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
 
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",

@@ -1137,7 +1137,7 @@ int libgzipf_file_close(
 		memory_free(
 		 internal_file->compressed_data );
 
-		internal_file->uncompressed_data = NULL;
+		internal_file->compressed_data = NULL;
 	}
 #if defined( HAVE_LIBGZIPF_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -1406,7 +1406,7 @@ on_error:
 		memory_free(
 		 internal_file->compressed_data );
 
-		internal_file->uncompressed_data = NULL;
+		internal_file->compressed_data = NULL;
 	}
 	libcdata_array_free(
 	 &( internal_file->segment_descriptors_array ),
@@ -2002,7 +2002,9 @@ int libgzipf_internal_file_read_deflate_stream(
 		if( ( segment_descriptor->uncompressed_data_size > 0 )
 		 && ( ( segment_descriptor->compressed_data_size >= LIBGZIPF_COMPRESSED_SEGMENT_SIZE )
 		  ||  ( is_last_block != 0 )
-		  ||  ( member_descriptor->decompression_error != 0 ) ) )
+		  ||  ( member_descriptor->decompression_error != 0 )
+		  ||  ( ( offset >= 0 )
+		   &&   ( (size64_t) offset > internal_file->uncompressed_segments_size ) ) ) )
 		{
 #if ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL )
 			if( segment_descriptor->number_of_bits > 0 )
@@ -2148,6 +2150,22 @@ int libgzipf_internal_file_read_deflate_stream(
 			 "\n" );
 		}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
+	}
+	else if( segment_descriptor != NULL )
+	{
+		if( libgzipf_segment_descriptor_free(
+		     &segment_descriptor,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free segment descriptor.",
+			 function );
+
+			goto on_error;
+		}
 	}
 	return( 1 );
 

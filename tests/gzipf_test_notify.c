@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "gzipf_test_function_hooks.h"
 #include "gzipf_test_libcerror.h"
 #include "gzipf_test_libgzipf.h"
 #include "gzipf_test_macros.h"
@@ -70,10 +71,60 @@ int gzipf_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( GZIPF_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_set failure
+	result = libgzipf_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	gzipf_test_fclose_attempts_before_fail = 0;
+
+	result = libgzipf_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( gzipf_test_fclose_attempts_before_fail != -1 )
+	{
+		gzipf_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libgzipf_notify_stream_close(
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( GZIPF_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -176,10 +227,59 @@ int gzipf_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( GZIPF_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_close failure
+	result = libgzipf_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	gzipf_test_fclose_attempts_before_fail = 0;
+
+	result = libgzipf_notify_stream_close(
+	          &error );
+
+	if( gzipf_test_fclose_attempts_before_fail != -1 )
+	{
+		gzipf_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libgzipf_notify_stream_close(
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( GZIPF_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

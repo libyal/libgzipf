@@ -57,6 +57,12 @@ int gzipf_test_tools_mount_file_entry_initialize(
 	mount_file_system_t *file_system = NULL;
 	int result                       = 0;
 
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int number_of_malloc_fail_tests  = 2;
+	int number_of_memset_fail_tests  = 1;
+	int test_number                  = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = mount_file_system_initialize(
@@ -200,6 +206,138 @@ int gzipf_test_tools_mount_file_entry_initialize(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = mount_file_entry_initialize(
+		          &file_entry,
+		          file_system,
+		          _SYSTEM_STRING( "gzipf1" ),
+		          6,
+		          NULL,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+
+			if( file_entry != NULL )
+			{
+				mount_file_entry_free(
+				 &file_entry,
+				 NULL );
+			}
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NULL(
+			 "file_entry",
+			 file_entry );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		gzipf_test_memset_attempts_before_fail = test_number;
+
+		result = mount_file_entry_initialize(
+		          &file_entry,
+		          file_system,
+		          _SYSTEM_STRING( "gzipf1" ),
+		          6,
+		          NULL,
+		          &error );
+
+		if( gzipf_test_memset_attempts_before_fail != -1 )
+		{
+			gzipf_test_memset_attempts_before_fail = -1;
+
+			if( file_entry != NULL )
+			{
+				mount_file_entry_free(
+				 &file_entry,
+				 NULL );
+			}
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NULL(
+			 "file_entry",
+			 file_entry );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED )
+	gzipf_test_memcpy_attempts_before_fail = 0;
+
+	result = mount_file_entry_initialize(
+	          &file_entry,
+	          file_system,
+	          _SYSTEM_STRING( "gzipf1" ),
+	          6,
+	          NULL,
+	          &error );
+
+	if( gzipf_test_memcpy_attempts_before_fail != -1 )
+	{
+		gzipf_test_memcpy_attempts_before_fail = -1;
+
+		if( file_entry != NULL )
+		{
+			mount_file_entry_free(
+			 &file_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NULL(
+		 "file_entry",
+		 file_entry );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	result = mount_file_system_free(
@@ -250,6 +388,8 @@ int gzipf_test_tools_mount_file_entry_operations(
 	mount_file_entry_t *root_entry        = NULL;
 	mount_file_entry_t *sub_file_entry    = NULL;
 	mount_file_system_t *file_system      = NULL;
+	mount_file_system_t *saved_fs         = NULL;
+	system_character_t *saved_path_prefix = NULL;
 	size64_t size                         = 0;
 	size_t name_size                      = 0;
 	ssize_t read_count                    = 0;
@@ -989,6 +1129,159 @@ int gzipf_test_tools_mount_file_entry_operations(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	/* Test parent_file_entry and sub_file_entry_by_index with malloc failing
+	 */
+	gzipf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_entry_get_parent_file_entry(
+	          sub_file_entry,
+	          &parent_file_entry,
+	          &error );
+
+	if( gzipf_test_malloc_attempts_before_fail != -1 )
+	{
+		gzipf_test_malloc_attempts_before_fail = -1;
+
+		if( parent_file_entry != NULL )
+		{
+			mount_file_entry_free(
+			 &parent_file_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	gzipf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_entry_get_sub_file_entry_by_index(
+	          root_entry,
+	          0,
+	          &parent_file_entry,
+	          &error );
+
+	if( gzipf_test_malloc_attempts_before_fail != -1 )
+	{
+		gzipf_test_malloc_attempts_before_fail = -1;
+
+		if( parent_file_entry != NULL )
+		{
+			mount_file_entry_free(
+			 &parent_file_entry,
+			 NULL );
+		}
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+	gzipf_test_memcpy_attempts_before_fail = 0;
+
+	result = mount_file_entry_get_name(
+	          sub_file_entry,
+	          name,
+	          32,
+	          &error );
+
+	if( gzipf_test_memcpy_attempts_before_fail != -1 )
+	{
+		gzipf_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
+	/* Test error cases when file_system or path_prefix is NULL
+	 */
+	saved_fs                = root_entry->file_system;
+	root_entry->file_system = NULL;
+
+	result = mount_file_entry_get_number_of_sub_file_entries(
+	          root_entry,
+	          &number_of_sub_file_entries,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_file_entry_get_sub_file_entry_by_index(
+	          root_entry,
+	          0,
+	          &parent_file_entry,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	root_entry->file_system = saved_fs;
+	saved_fs                = NULL;
+
+	saved_path_prefix        = file_system->path_prefix;
+	file_system->path_prefix = NULL;
+
+	result = mount_file_entry_get_sub_file_entry_by_index(
+	          root_entry,
+	          0,
+	          &parent_file_entry,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	file_system->path_prefix = saved_path_prefix;
+	saved_path_prefix        = NULL;
 
 	/* Clean up
 	 */

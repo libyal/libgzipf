@@ -48,7 +48,7 @@ int gzipf_test_tools_mount_file_system_initialize(
 	int result                       = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_malloc_fail_tests  = 1;
+	int number_of_malloc_fail_tests  = 3;
 	int number_of_memset_fail_tests  = 1;
 	int test_number                  = 0;
 #endif
@@ -274,13 +274,15 @@ int gzipf_test_tools_mount_file_system_operations(
 {
 	system_character_t path[ 32 ];
 
-	libcerror_error_t *error         = NULL;
-	libgzipf_file_t *gzipf_file      = NULL;
-	libgzipf_file_t *retrieved_file  = NULL;
-	mount_file_system_t *file_system = NULL;
-	uint64_t mounted_timestamp       = 0;
-	int number_of_files              = 0;
-	int result                       = 0;
+	libcdata_array_t *saved_files_array   = NULL;
+	libcerror_error_t *error              = NULL;
+	libgzipf_file_t *gzipf_file           = NULL;
+	libgzipf_file_t *retrieved_file       = NULL;
+	mount_file_system_t *file_system      = NULL;
+	mount_file_system_t *test_file_system = NULL;
+	uint64_t mounted_timestamp            = 0;
+	int number_of_files                   = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -811,6 +813,154 @@ int gzipf_test_tools_mount_file_system_operations(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	/* Test set_path_prefix and append_file with malloc/memcpy failing
+	 */
+	result = mount_file_system_initialize(
+	          &test_file_system,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	gzipf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_system_set_path_prefix(
+	          test_file_system,
+	          _SYSTEM_STRING( "/gzipf" ),
+	          7,
+	          &error );
+
+	if( gzipf_test_malloc_attempts_before_fail != -1 )
+	{
+		gzipf_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	gzipf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_system_append_file(
+	          test_file_system,
+	          gzipf_file,
+	          &error );
+
+	if( gzipf_test_malloc_attempts_before_fail != -1 )
+	{
+		gzipf_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+	gzipf_test_memcpy_attempts_before_fail = 0;
+
+	result = mount_file_system_set_path_prefix(
+	          test_file_system,
+	          _SYSTEM_STRING( "/gzipf" ),
+	          7,
+	          &error );
+
+	if( gzipf_test_memcpy_attempts_before_fail != -1 )
+	{
+		gzipf_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		GZIPF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		GZIPF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+	result = mount_file_system_free(
+	          &test_file_system,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
+	/* Test error cases when files_array is NULL
+	 */
+	saved_files_array        = file_system->files_array;
+	file_system->files_array = NULL;
+
+	result = mount_file_system_signal_abort(
+	          file_system,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_file_system_get_number_of_files(
+	          file_system,
+	          &number_of_files,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_file_system_append_file(
+	          file_system,
+	          gzipf_file,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	file_system->files_array = saved_files_array;
+	saved_files_array        = NULL;
+
 	/* Clean up
 	 */
 	result = mount_file_system_free(
@@ -838,6 +988,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( test_file_system != NULL )
+	{
+		mount_file_system_free(
+		 &test_file_system,
+		 NULL );
 	}
 	if( file_system != NULL )
 	{

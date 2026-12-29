@@ -397,6 +397,7 @@ int gzipf_test_member_descriptor_get_utf8_name_size(
 {
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	size_t utf8_string_size                         = 0;
 	int result                                      = 0;
 
@@ -447,13 +448,15 @@ int gzipf_test_member_descriptor_get_utf8_name_size(
 	 "member_descriptor->name",
 	 member_descriptor->name );
 
-	if( memory_copy(
-	     member_descriptor->name,
-	     "test.txt",
-	     9 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->name,
+	                 "test.txt",
+	                 9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->name_size = 9;
 
 	result = libgzipf_member_descriptor_get_utf8_name_size(
@@ -557,6 +560,7 @@ int gzipf_test_member_descriptor_get_utf8_name(
 
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	int result                                      = 0;
 
 	/* Initialize test
@@ -587,13 +591,15 @@ int gzipf_test_member_descriptor_get_utf8_name(
 	 "member_descriptor->name",
 	 member_descriptor->name );
 
-	if( memory_copy(
-	     member_descriptor->name,
-	     "test.txt",
-	     9 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->name,
+	                 "test.txt",
+	                 9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->name_size = 9;
 
 	result = libgzipf_member_descriptor_get_utf8_name(
@@ -729,6 +735,7 @@ int gzipf_test_member_descriptor_get_utf16_name_size(
 {
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	size_t utf16_string_size                        = 0;
 	int result                                      = 0;
 
@@ -779,13 +786,15 @@ int gzipf_test_member_descriptor_get_utf16_name_size(
 	 "member_descriptor->name",
 	 member_descriptor->name );
 
-	if( memory_copy(
-	     member_descriptor->name,
-	     "test.txt",
-	     9 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->name,
+	                 "test.txt",
+	                 9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->name_size = 9;
 
 	result = libgzipf_member_descriptor_get_utf16_name_size(
@@ -889,6 +898,7 @@ int gzipf_test_member_descriptor_get_utf16_name(
 
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	int result                                      = 0;
 
 	/* Initialize test
@@ -919,13 +929,15 @@ int gzipf_test_member_descriptor_get_utf16_name(
 	 "member_descriptor->name",
 	 member_descriptor->name );
 
-	if( memory_copy(
-	     member_descriptor->name,
-	     "test.txt",
-	     9 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->name,
+	                 "test.txt",
+	                 9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->name_size = 9;
 
 	result = libgzipf_member_descriptor_get_utf16_name(
@@ -1061,6 +1073,7 @@ int gzipf_test_member_descriptor_get_utf8_comments_size(
 {
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	size_t utf8_string_size                         = 0;
 	int result                                      = 0;
 
@@ -1111,13 +1124,15 @@ int gzipf_test_member_descriptor_get_utf8_comments_size(
 	 "member_descriptor->comments",
 	 member_descriptor->comments );
 
-	if( memory_copy(
-	     member_descriptor->comments,
-	     "test comment",
-	     13 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->comments,
+	                 "test comment",
+	                 13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->comments_size = 13;
 
 	result = libgzipf_member_descriptor_get_utf8_comments_size(
@@ -1221,6 +1236,7 @@ int gzipf_test_member_descriptor_get_utf8_comments(
 
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	int result                                      = 0;
 
 	/* Initialize test
@@ -1251,13 +1267,15 @@ int gzipf_test_member_descriptor_get_utf8_comments(
 	 "member_descriptor->comments",
 	 member_descriptor->comments );
 
-	if( memory_copy(
-	     member_descriptor->comments,
-	     "test comment",
-	     13 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->comments,
+	                 "test comment",
+	                 13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->comments_size = 13;
 
 	result = libgzipf_member_descriptor_get_utf8_comments(
@@ -1393,6 +1411,7 @@ int gzipf_test_member_descriptor_get_utf16_comments_size(
 {
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	size_t utf16_string_size                        = 0;
 	int result                                      = 0;
 
@@ -1443,13 +1462,15 @@ int gzipf_test_member_descriptor_get_utf16_comments_size(
 	 "member_descriptor->comments",
 	 member_descriptor->comments );
 
-	if( memory_copy(
-	     member_descriptor->comments,
-	     "test comment",
-	     13 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->comments,
+	                 "test comment",
+	                 13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->comments_size = 13;
 
 	result = libgzipf_member_descriptor_get_utf16_comments_size(
@@ -1553,6 +1574,7 @@ int gzipf_test_member_descriptor_get_utf16_comments(
 
 	libcerror_error_t *error                        = NULL;
 	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	void *memcpy_result                             = NULL;
 	int result                                      = 0;
 
 	/* Initialize test
@@ -1583,13 +1605,15 @@ int gzipf_test_member_descriptor_get_utf16_comments(
 	 "member_descriptor->comments",
 	 member_descriptor->comments );
 
-	if( memory_copy(
-	     member_descriptor->comments,
-	     "test comment",
-	     13 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 member_descriptor->comments,
+	                 "test comment",
+	                 13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	member_descriptor->comments_size = 13;
 
 	result = libgzipf_member_descriptor_get_utf16_comments(

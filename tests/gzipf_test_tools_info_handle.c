@@ -37,6 +37,9 @@
 #include "gzipf_test_unused.h"
 
 #include "../gzipftools/info_handle.h"
+#include "../libgzipf/libgzipf_io_handle.h"
+#include "../libgzipf/libgzipf_member.h"
+#include "../libgzipf/libgzipf_member_descriptor.h"
 
 uint8_t gzipf_test_tools_info_handle_gzip_data[ 72 ] = {
 	0x1f, 0x8b, 0x08, 0x09, 0xd7, 0x16, 0x14, 0x50, 0x00, 0x03, 0x6f, 0x6e, 0x65, 0x2e, 0x74, 0x78,
@@ -56,7 +59,7 @@ int gzipf_test_tools_info_handle_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_GZIPF_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 6;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -376,6 +379,10 @@ int gzipf_test_tools_info_handle_posix_time_value_fprint(
 	libcerror_error_t *error   = NULL;
 	int result                 = 0;
 
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int test_number            = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = info_handle_initialize(
@@ -447,6 +454,40 @@ int gzipf_test_tools_info_handle_posix_time_value_fprint(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = info_handle_posix_time_value_fprint(
+		          info_handle,
+		          "\tModification time\t\t",
+		          0x501416d7UL,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	fclose(
@@ -493,12 +534,24 @@ int gzipf_test_tools_info_handle_open_close_fprint(
 {
 	uint8_t corrupted_data[ 48 ];
 
-	FILE *file_stream          = NULL;
-	FILE *notify_stream        = NULL;
-	info_handle_t *info_handle = NULL;
-	libcerror_error_t *error   = NULL;
-	size_t write_count         = 0;
-	int result                 = 0;
+	FILE *file_stream                               = NULL;
+	FILE *notify_stream                             = NULL;
+	info_handle_t *info_handle                      = NULL;
+	libcerror_error_t *error                        = NULL;
+	libgzipf_file_t *saved_file                     = NULL;
+	void *memcpy_result                             = NULL;
+	size_t write_count                              = 0;
+	int result                                      = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
+	libgzipf_io_handle_t *io_handle                 = NULL;
+	libgzipf_member_descriptor_t *member_descriptor = NULL;
+	libgzipf_member_t *member                       = NULL;
+#endif
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	int test_number                                 = 0;
+#endif
 
 	/* Create temporary GZIP file
 	 */
@@ -587,13 +640,15 @@ int gzipf_test_tools_info_handle_open_close_fprint(
 
 	/* Test corrupted file printing (valid member 1 + corrupted 2nd member header)
 	 */
-	if( memory_copy(
-	     corrupted_data,
-	     gzipf_test_tools_info_handle_gzip_data,
-	     48 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 corrupted_data,
+	                 gzipf_test_tools_info_handle_gzip_data,
+	                 48 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	corrupted_data[ 38 ] = 0x00;
 	corrupted_data[ 39 ] = 0x00;
 
@@ -648,6 +703,264 @@ int gzipf_test_tools_info_handle_open_close_fprint(
 	 "result",
 	 result,
 	 0 );
+
+	/* Test info_handle_file_fprint and info_handle_close_input with NULL input_file
+	 */
+	saved_file              = info_handle->input_file;
+	info_handle->input_file = NULL;
+
+	result = info_handle_file_fprint(
+	          info_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = info_handle_close_input(
+	          info_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	info_handle->input_file = saved_file;
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	/* Test info_handle_file_fprint with malloc failing
+	 */
+	file_stream = fopen(
+	               "gzipf_test_tools_info_handle.tmp",
+	               "wb" );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	write_count = fwrite(
+	               gzipf_test_tools_info_handle_gzip_data,
+	               1,
+	               72,
+	               file_stream );
+
+	fclose(
+	 file_stream );
+
+	file_stream = NULL;
+
+	GZIPF_TEST_ASSERT_EQUAL_SIZE(
+	 "write_count",
+	 write_count,
+	 (size_t) 72 );
+
+	result = info_handle_open_input(
+	          info_handle,
+	          _SYSTEM_STRING( "gzipf_test_tools_info_handle.tmp" ),
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = info_handle_file_fprint(
+	          info_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < 10;
+	     test_number++ )
+	{
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = info_handle_file_fprint(
+		          info_handle,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	result = info_handle_close_input(
+	          info_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
+	/* Test info_handle_member_fprint with comments and malloc failing
+	 */
+	result = libgzipf_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_descriptor_initialize(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	member_descriptor->modification_time = 0x501416d7UL;
+
+	member_descriptor->name = (uint8_t *) memory_allocate(
+	                                       9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->name",
+	 member_descriptor->name );
+
+	memcpy_result = memory_copy(
+	                 member_descriptor->name,
+	                 "test.txt",
+	                 9 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	member_descriptor->name_size = 9;
+
+	member_descriptor->comments = (uint8_t *) memory_allocate(
+	                                           13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "member_descriptor->comments",
+	 member_descriptor->comments );
+
+	memcpy_result = memory_copy(
+	                 member_descriptor->comments,
+	                 "test comment",
+	                 13 );
+
+	GZIPF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	member_descriptor->comments_size = 13;
+
+	result = libgzipf_member_initialize(
+	          &member,
+	          io_handle,
+	          NULL,
+	          member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = info_handle_member_fprint(
+	          info_handle,
+	          member,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_GZIPF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		gzipf_test_malloc_attempts_before_fail = test_number;
+
+		result = info_handle_member_fprint(
+		          info_handle,
+		          member,
+		          &error );
+
+		if( gzipf_test_malloc_attempts_before_fail != -1 )
+		{
+			gzipf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			GZIPF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			GZIPF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_GZIPF_TEST_MEMORY ) */
+
+	result = libgzipf_member_free(
+	          &member,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_member_descriptor_free(
+	          &member_descriptor,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libgzipf_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+#endif /* defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT ) */
 
 	/* Test error cases
 	 */
@@ -797,6 +1110,27 @@ on_error:
 		 &info_handle,
 		 NULL );
 	}
+#if defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT )
+	if( member != NULL )
+	{
+		libgzipf_member_free(
+		 &member,
+		 NULL );
+	}
+	if( member_descriptor != NULL )
+	{
+		libgzipf_member_descriptor_free(
+		 &member_descriptor,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libgzipf_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+#endif /* defined( __GNUC__ ) && !defined( LIBGZIPF_DLL_IMPORT ) */
+
 	return( 0 );
 }
 
