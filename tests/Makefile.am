@@ -403,6 +403,7 @@ gzipf_test_tools_mount_handle_LDADD = \
 
 gzipf_test_tools_output_SOURCES = \
 	../gzipftools/gzipftools_output.c ../gzipftools/gzipftools_output.h \
+	gzipf_test_function_hooks.c gzipf_test_function_hooks.h \
 	gzipf_test_libcerror.h \
 	gzipf_test_macros.h \
 	gzipf_test_tools_output.c \

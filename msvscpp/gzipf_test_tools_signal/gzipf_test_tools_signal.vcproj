@@ -180,6 +180,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\gzipf_test_function_hooks.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\gzipf_test_tools_signal.c"
 				>
 			</File>
@@ -191,6 +195,10 @@
 			>
 			<File
 				RelativePath="..\..\gzipftools\gzipftools_signal.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\gzipf_test_function_hooks.h"
 				>
 			</File>
 			<File

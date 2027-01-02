@@ -1,7 +1,7 @@
 /*
  * Python file object IO handle functions
  *
- * Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2019-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -100,12 +100,7 @@ int pygzipf_file_object_io_handle_initialize(
 		 "%s: unable to clear file object IO handle.",
 		 function );
 
-		PyMem_Free(
-		 *file_object_io_handle );
-
-		*file_object_io_handle = NULL;
-
-		return( -1 );
+		goto on_error;
 	}
 	( *file_object_io_handle )->file_object = file_object;
 

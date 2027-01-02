@@ -1,7 +1,7 @@
 /*
  * The libcthreads header wrapper
  *
- * Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2019-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -38,8 +38,8 @@
 #include <libcthreads_definitions.h>
 #include <libcthreads_lock.h>
 #include <libcthreads_mutex.h>
-#include <libcthreads_queue.h>
 #include <libcthreads_read_write_lock.h>
+#include <libcthreads_queue.h>
 #include <libcthreads_thread.h>
 #include <libcthreads_thread_attributes.h>
 #include <libcthreads_thread_pool.h>

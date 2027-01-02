@@ -1,7 +1,7 @@
 /*
  * Tools signal functions test program
  *
- * Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2019-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -79,7 +79,7 @@ on_error:
 	/* TODO add tests for gzipftools_signal_initialize_memory_debug
 	 */
 
-#endif
+#endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
@@ -125,8 +125,9 @@ int gzipf_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
-#if !defined( WINAPI ) && defined( GZIPF_TEST_FUNCTION_HOOKS )
-	/* Test error cases with the signal function failing
+#if !defined( WINAPI ) && defined( HAVE_GZIPF_TEST_FUNCTION_HOOKS )
+
+	/* Test gzipftools_signal_attach with signal failing
 	 */
 	gzipf_test_signal_attempts_before_fail = 0;
 
@@ -152,7 +153,7 @@ int gzipf_test_tools_signal_attach(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* !defined( WINAPI ) && defined( GZIPF_TEST_FUNCTION_HOOKS ) */
+#endif /* !defined( WINAPI ) && defined( HAVE_GZIPF_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -176,6 +177,19 @@ int gzipf_test_tools_signal_detach(
 
 	/* Test regular cases
 	 */
+	result = gzipftools_signal_attach(
+	          gzipf_test_tools_signal_handler_function,
+	          &error );
+
+	GZIPF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	GZIPF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = gzipftools_signal_detach(
 	          &error );
 
@@ -188,8 +202,9 @@ int gzipf_test_tools_signal_detach(
 	 "error",
 	 error );
 
-#if !defined( WINAPI ) && defined( GZIPF_TEST_FUNCTION_HOOKS )
-	/* Test error cases with the signal function failing
+#if !defined( WINAPI ) && defined( HAVE_GZIPF_TEST_FUNCTION_HOOKS )
+
+	/* Test gzipftools_signal_detach with signal failing
 	 */
 	gzipf_test_signal_attempts_before_fail = 0;
 
@@ -227,7 +242,7 @@ int gzipf_test_tools_signal_detach(
 	GZIPF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-#endif /* !defined( WINAPI ) && defined( GZIPF_TEST_FUNCTION_HOOKS ) */
+#endif /* !defined( WINAPI ) && defined( HAVE_GZIPF_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -266,7 +281,7 @@ int main(
 	/* TODO add tests for gzipftools_signal_initialize_memory_debug
 	 */
 
-#endif
+#endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
@@ -283,4 +298,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

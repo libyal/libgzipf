@@ -1,7 +1,7 @@
 /*
  * Codepage functions
  *
- * Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2019-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -32,8 +32,7 @@ extern "C" {
 const char *pygzipf_codepage_to_string(
              int codepage );
 
-/* TODO add list function
- */
+/* TODO add list function */
 
 #if defined( __cplusplus )
 }

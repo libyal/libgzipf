@@ -1,7 +1,7 @@
 /*
  * File functions
  *
- * Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2019-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -113,7 +113,7 @@ struct libgzipf_internal_file
 	 */
 	libgzipf_huffman_tree_t *fixed_huffman_literals_tree;
 
-	/* The preceeding 32 KiB of uncompressed data for distance codes
+	/* The preceding 32 KiB of uncompressed data for distance codes
 	 */
 	uint8_t distance_data[ LIBGZIPF_MAXIMUM_DEFLATE_DISTANCE ];
 

@@ -1,7 +1,7 @@
 /*
  * Segment descriptor functions
  *
- * Copyright (C) 2019-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2019-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -49,11 +49,11 @@ struct libgzipf_segment_descriptor
 	 */
 	size_t uncompressed_data_size;
 
-	/* The intial number of bits of the compressed block
+	/* The initial number of bits of the compressed block
 	 */
 	uint8_t number_of_bits;
 
-	/* The preceeding 32 KiB of uncompressed data for distance codes
+	/* The preceding 32 KiB of uncompressed data for distance codes
 	 */
 	uint8_t distance_data[ LIBGZIPF_MAXIMUM_DEFLATE_DISTANCE ];
 
